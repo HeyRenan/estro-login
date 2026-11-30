@@ -3,7 +3,7 @@
   --el-ui-surface: #ffffff;
   --el-ui-subtle: #f8fafc;
   --el-ui-text: #1e293b;
-  --el-ui-muted: #64748b;
+  --el-ui-muted: #475569;
   --el-ui-accent: #2271b1;
   --el-ui-danger: #b91c1c;
   --el-ui-danger-bg: #fef2f2;
@@ -313,6 +313,7 @@
 
 .el-media {
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   align-items: center;
 }
@@ -370,7 +371,7 @@
 
 .el-colors-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -451,8 +452,27 @@
 
 @media (forced-colors: active) {
   .el-layout-option:has(input:checked),
-  .el-pill:has(input:checked) {
+  .el-pill:has(input:checked),
+  .el-preset-btn.is-active {
     border: 2px solid Highlight;
+  }
+
+  .el-switch__track {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+
+  .el-switch__track::after {
+    background: ButtonText;
+  }
+
+  .el-switch input:checked + .el-switch__track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .el-switch input:checked + .el-switch__track::after {
+    background: HighlightText;
   }
 }
 
@@ -632,7 +652,7 @@
 }
 
 .el-preview-viewport--mobile .el-preview {
-  width: 320px;
+  width: min(320px, 100%);
   min-height: 480px;
   border-radius: 14px;
   overflow: hidden;
@@ -644,7 +664,6 @@
   width: 100%;
   min-height: 440px;
   display: flex;
-  background-color: var(--el-bg, #f1f5f9);
   background: var(--el-bg-surface, #f1f5f9);
 }
 
@@ -791,7 +810,6 @@
 .el-preview-viewport:not(.el-preview-viewport--mobile) .el-preview--split .el-preview__aside {
   display: block;
   width: 44%;
-  background-color: var(--el-bg, #f1f5f9);
   background: var(--el-bg-surface, #f1f5f9);
 }
 

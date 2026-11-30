@@ -20,7 +20,7 @@ final class Options
      */
     public static function defaults(): array
     {
-        $defaults = [
+        $base = [
             'layout'                 => 'centered',
             'logo_id'                => 0,
             'logo_height'            => 64,
@@ -39,7 +39,9 @@ final class Options
             'custom_css'             => '',
         ];
 
-        return (array) apply_filters('estro_login_defaults', $defaults);
+        $filtered = apply_filters('estro_login_defaults', $base);
+
+        return is_array($filtered) ? array_merge($base, $filtered) : $base;
     }
 
     /**
@@ -53,7 +55,11 @@ final class Options
         $options = (is_array($saved) && $saved !== []) ? self::sanitize($saved) : self::defaults();
         $filtered = apply_filters('estro_login_options', $options);
 
-        return is_array($filtered) ? self::sanitize($filtered) : $options;
+        if (is_array($filtered) && $filtered !== $options) {
+            return self::sanitize($filtered);
+        }
+
+        return $options;
     }
 
     /**
@@ -74,13 +80,8 @@ final class Options
             $layout = (string) $defaults['layout'];
         }
 
-        $logoHeight = absint(is_scalar($input['logo_height'] ?? null) ? $input['logo_height'] : $defaults['logo_height']);
-        $logoHeight = max(24, min(160, $logoHeight));
-
-        $bgOverlay = isset($input['bg_overlay']) && is_scalar($input['bg_overlay'])
-            ? absint($input['bg_overlay'])
-            : (int) $defaults['bg_overlay'];
-        $bgOverlay = max(0, min(90, $bgOverlay));
+        $logoHeight = self::clampInt($input['logo_height'] ?? null, 24, 160, (int) $defaults['logo_height']);
+        $bgOverlay = self::clampInt($input['bg_overlay'] ?? null, 0, 90, (int) $defaults['bg_overlay']);
 
         $cardRadius = isset($input['card_radius']) && is_scalar($input['card_radius'])
             ? absint($input['card_radius'])
@@ -105,9 +106,9 @@ final class Options
             'card_radius'            => $cardRadius,
             'welcome_text'           => mb_substr(sanitize_text_field(self::scalarString($input['welcome_text'] ?? null)), 0, 160),
             'footer_text'            => mb_substr(sanitize_text_field(self::scalarString($input['footer_text'] ?? null)), 0, 160),
-            'hide_language_switcher' => !empty($input['hide_language_switcher']),
-            'hide_back_to_blog'      => !empty($input['hide_back_to_blog']),
-            'generic_login_errors'   => !empty($input['generic_login_errors']),
+            'hide_language_switcher' => array_key_exists('hide_language_switcher', $input) ? !empty($input['hide_language_switcher']) : (bool) $defaults['hide_language_switcher'],
+            'hide_back_to_blog'      => array_key_exists('hide_back_to_blog', $input) ? !empty($input['hide_back_to_blog']) : (bool) $defaults['hide_back_to_blog'],
+            'generic_login_errors'   => array_key_exists('generic_login_errors', $input) ? !empty($input['generic_login_errors']) : (bool) $defaults['generic_login_errors'],
             'custom_css'             => self::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
     }
@@ -117,18 +118,61 @@ final class Options
      */
     public static function sanitizeCss(string $css): string
     {
-        $clean = wp_strip_all_tags($css);
-        $clean = (string) preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
-        $clean = str_replace(['<', '>'], '', $clean);
+        $clean = mb_substr($css, 0, 10000);
+        $stripped = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $stripped = preg_replace('/<\/?\s*(?:style|script)\b[^>]*>/i', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $stripped = preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $clean = str_replace('<', '', $clean);
 
         $pattern = '/<\/?\s*style|javascript\s*:|vbscript\s*:|data\s*:|expression\s*\(|@import\b|-moz-binding\s*:|behavior\s*:/i';
 
+        $decoded = self::decodeCssEscapes($clean);
+        if ($decoded !== $clean && preg_match($pattern, $decoded) === 1) {
+            $clean = $decoded;
+        }
+
         do {
             $previous = $clean;
-            $clean = (string) preg_replace($pattern, '', $clean);
+            $result = preg_replace($pattern, '', $clean);
+            if (!is_string($result)) {
+                break;
+            }
+            $clean = $result;
         } while ($clean !== $previous);
 
         return trim($clean);
+    }
+
+    private static function decodeCssEscapes(string $css): string
+    {
+        $decoded = preg_replace_callback(
+            '/\\\\([0-9a-fA-F]{1,6})\s?/',
+            static function (array $m): string {
+                $code = (int) hexdec($m[1]);
+                if ($code > 0 && $code <= 0x10FFFF && ($code < 0xD800 || $code > 0xDFFF)) {
+                    $char = mb_chr($code, 'UTF-8');
+                    if (is_string($char)) {
+                        return $char;
+                    }
+                }
+                return '';
+            },
+            $css
+        );
+
+        $step = is_string($decoded) ? $decoded : $css;
+        $unslashed = preg_replace('/\\\\([^\r\n])/', '$1', $step);
+
+        return is_string($unslashed) ? $unslashed : $step;
     }
 
     /**
@@ -159,6 +203,20 @@ final class Options
         return $luminance < 0.198 ? $light : $dark;
     }
 
+    private static function clampInt(mixed $value, int $min, int $max, int $fallback): int
+    {
+        if (!is_scalar($value)) {
+            return $fallback;
+        }
+
+        $str = trim((string) $value);
+        if ($str === '' || !is_numeric($str)) {
+            return $fallback;
+        }
+
+        return max($min, min($max, (int) $str));
+    }
+
     private static function scalarString(mixed $value, string $fallback = ''): string
     {
         return is_scalar($value) ? (string) $value : $fallback;
@@ -166,7 +224,12 @@ final class Options
 
     private static function normalizeHex(string $value, string $fallback): string
     {
-        $sanitized = sanitize_hex_color(trim($value));
+        $trimmed = trim($value);
+        if ($trimmed !== '' && preg_match('/^([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $trimmed) === 1) {
+            $trimmed = '#' . $trimmed;
+        }
+
+        $sanitized = sanitize_hex_color($trimmed);
 
         if (!is_string($sanitized) || $sanitized === '') {
             return $fallback;

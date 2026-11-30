@@ -63,6 +63,23 @@ final class AdminPage
                 'default'           => Options::defaults(),
             ]
         );
+
+        add_filter('pre_update_option_' . ESTRO_LOGIN_OPTION, [$this, 'ensureNonAutoload'], 10, 1);
+    }
+
+    /**
+     * Ensure option row exists with autoload=false before WordPress inserts it.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public function ensureNonAutoload(mixed $value): mixed
+    {
+        if (get_option(ESTRO_LOGIN_OPTION, null) === null && function_exists('add_option')) {
+            add_option(ESTRO_LOGIN_OPTION, Options::defaults(), '', false);
+        }
+
+        return $value;
     }
 
     public function handleReset(): void
@@ -157,6 +174,7 @@ final class AdminPage
         }
 
         $options = Options::get();
+        $presets = self::presets();
         $defaults = Options::defaults();
 
         $logoUrl = $options['logo_id'] > 0 ? (wp_get_attachment_image_url((int) $options['logo_id'], 'medium') ?: '') : '';
@@ -167,7 +185,7 @@ final class AdminPage
         $bgImageUrl = $options['bg_image_id'] > 0 ? (wp_get_attachment_image_url((int) $options['bg_image_id'], 'large') ?: '') : '';
         $siteName = get_bloginfo('name');
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after nonce-verified redirect.
-        $isReset = isset($_GET['reset']) && sanitize_key((string) wp_unslash($_GET['reset'])) === '1';
+        $isReset = isset($_GET['reset']) && is_string($_GET['reset']) && sanitize_key(wp_unslash($_GET['reset'])) === '1';
 
         $layoutLabels = [
             'centered' => __('Centered', 'estro-login'),
@@ -199,9 +217,9 @@ final class AdminPage
 
                         <section class="el-card">
                             <h2><?php esc_html_e('Quick Presets', 'estro-login'); ?></h2>
-                            <div class="el-presets" data-presets="<?php echo esc_attr((string) wp_json_encode(self::presets())); ?>">
-                                <?php foreach (self::presets() as $presetSlug => $preset) : ?>
-                                    <button type="button" class="el-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>">
+                            <div class="el-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
+                                <?php foreach ($presets as $presetSlug => $preset) : ?>
+                                    <button type="button" class="el-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
                                         <span class="el-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>; --swatch-accent: <?php echo esc_attr((string) $preset['primary_color']); ?>;" aria-hidden="true"></span>
                                         <span><?php echo esc_html((string) $preset['label']); ?></span>
                                     </button>
@@ -240,7 +258,7 @@ final class AdminPage
                                         value="<?php echo esc_attr((string) $options['logo_id']); ?>"
                                     >
                                     <div class="el-media__preview <?php echo $logoUrl === '' ? 'is-empty' : ''; ?>">
-                                        <img src="<?php echo esc_url($logoUrl); ?>" alt="">
+                                        <img <?php echo $logoUrl !== '' ? 'src="' . esc_url($logoUrl) . '"' : ''; ?> alt="">
                                     </div>
                                     <div class="el-media__actions">
                                         <div class="el-media__btn-row">
@@ -291,7 +309,7 @@ final class AdminPage
                                         value="<?php echo esc_attr((string) $options['bg_image_id']); ?>"
                                     >
                                     <div class="el-media__preview el-media__preview--bg <?php echo $bgImageUrl === '' ? 'is-empty' : ''; ?>">
-                                        <img src="<?php echo esc_url($bgImageUrl); ?>" alt="">
+                                        <img <?php echo $bgImageUrl !== '' ? 'src="' . esc_url($bgImageUrl) . '"' : ''; ?> alt="">
                                     </div>
                                     <div class="el-media__actions">
                                         <div class="el-media__btn-row">
@@ -377,6 +395,7 @@ final class AdminPage
 
                             <div class="el-toggles">
                                 <label class="el-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_language_switcher]" value="0">
                                     <input
                                         type="checkbox"
                                         name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_language_switcher]"
@@ -388,6 +407,7 @@ final class AdminPage
                                 </label>
 
                                 <label class="el-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_back_to_blog]" value="0">
                                     <input
                                         type="checkbox"
                                         name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_back_to_blog]"
@@ -399,6 +419,7 @@ final class AdminPage
                                 </label>
 
                                 <label class="el-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[generic_login_errors]" value="0">
                                     <input
                                         type="checkbox"
                                         name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[generic_login_errors]"
@@ -489,7 +510,6 @@ final class AdminPage
                                 id="estro-login-preview"
                                 class="el-preview el-preview--<?php echo esc_attr((string) $options['layout']); ?> <?php echo $bgImageUrl !== '' ? 'is-has-bg-image' : ''; ?>"
                                 data-fallback-logo="<?php echo esc_url($fallbackLogoUrl); ?>"
-                                data-site-name="<?php echo esc_attr($siteName); ?>"
                                 data-layout-labels="<?php echo esc_attr((string) wp_json_encode($layoutLabels)); ?>"
                                 aria-hidden="true"
                             >
@@ -497,7 +517,7 @@ final class AdminPage
                                 <div class="el-preview__main">
                                     <div class="el-preview__stage">
                                         <div class="el-preview__logo <?php echo $effectiveLogoUrl === '' ? 'is-fallback' : ''; ?>">
-                                            <img src="<?php echo esc_url($effectiveLogoUrl); ?>" alt="">
+                                            <img <?php echo $effectiveLogoUrl !== '' ? 'src="' . esc_url($effectiveLogoUrl) . '"' : ''; ?> alt="">
                                             <span class="el-preview__site-name"><?php echo esc_html($siteName); ?></span>
                                         </div>
 
@@ -548,7 +568,7 @@ final class AdminPage
         /* translators: %s: color field label. */
         $clearAria = sprintf(__('Clear %s', 'estro-login'), $label);
         ?>
-        <div class="el-color-control" data-color-control data-optional="<?php echo $isOptional ? '1' : '0'; ?>">
+        <div class="el-color-control" data-color-control>
             <label class="el-label" for="el_<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></label>
             <div class="el-color-row">
                 <input

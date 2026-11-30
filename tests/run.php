@@ -26,6 +26,14 @@ el_assert($defaults['layout'] === 'centered', 'default layout is centered');
 el_assert($defaults['hide_language_switcher'] === true, 'default hides language switcher');
 el_assert($defaults['generic_login_errors'] === true, 'default enables generic login errors');
 
+$partialSaved = Options::sanitize(['bg_color' => '#ffffff']);
+el_assert(
+    $partialSaved['hide_language_switcher'] === true
+    && $partialSaved['generic_login_errors'] === true
+    && $partialSaved['hide_back_to_blog'] === false,
+    'partial option array preserves true defaults'
+);
+
 $sanitized = Options::sanitize([
     'layout'                 => ['array-attack'],
     'logo_id'                => '-15',
@@ -35,14 +43,14 @@ $sanitized = Options::sanitize([
     'bg_image_id'            => '44',
     'bg_overlay'             => 150,
     'card_bg_color'          => '#0f172a',
-    'primary_color'          => '#fff',
+    'primary_color'          => 'ff0',
     'card_radius'            => 99,
     'welcome_text'           => '<script>alert(1)</script>Hello <b>world</b>',
     'footer_text'            => str_repeat('a', 200),
     'hide_language_switcher' => 0,
     'hide_back_to_blog'      => 1,
     'generic_login_errors'   => 0,
-    'custom_css'             => '</style><script>alert(1)</script>@import url(x); body { color: #000; }',
+    'custom_css'             => '</style><script>alert(1)</script>@import url(x); body > #login { color: #000; }',
 ]);
 
 el_assert($sanitized['layout'] === 'centered', 'non-scalar layout falls back to centered');
@@ -50,7 +58,7 @@ el_assert($sanitized['logo_id'] === 15, 'logo_id normalized via absint');
 el_assert($sanitized['logo_height'] === 160, 'logo_height clamped to max 160');
 el_assert($sanitized['bg_color'] === '#f1f5f9', 'invalid bg_color falls back to default');
 el_assert($sanitized['bg_color_end'] === '#aabbcc', '3-char bg_color_end expands to 6-char hex');
-el_assert($sanitized['primary_color'] === '#ffffff', '3-char primary_color expands to 6-char hex');
+el_assert($sanitized['primary_color'] === '#ffff00', '3-char primary_color without # normalizes and expands to 6-char hex');
 el_assert($sanitized['bg_overlay'] === 90, 'bg_overlay clamped to max 90');
 el_assert($sanitized['card_radius'] === 8, 'invalid radius falls back to 8');
 el_assert(!str_contains($sanitized['welcome_text'], '<script>'), 'welcome_text strips HTML');
@@ -60,17 +68,19 @@ el_assert($sanitized['hide_back_to_blog'] === true, 'boolean true preserved');
 el_assert(!str_contains($sanitized['custom_css'], '<script>'), 'custom_css strips script tags');
 el_assert(stripos($sanitized['custom_css'], '</style') === false, 'custom_css strips closing style tags');
 el_assert(stripos($sanitized['custom_css'], '@import') === false, 'custom_css strips @import');
+el_assert(str_contains($sanitized['custom_css'], 'body > #login'), 'custom_css preserves child combinator >');
 
-// 2. Iterative CSS sanitization against nested/comment bypasses
-$cssBypass = '/* comment */ <style> javajavascript:script:alert(1) expreexpression(ssion(1) behavbehavior:ior:url(x) -moz-bind-moz-binding:ing:url(x) data:text/html .login { border-radius: 8px; }';
+// 2. Iterative CSS sanitization against nested/comment/escape bypasses
+$cssBypass = '/* comment */ <style> @\69mport url(x); javajavascript:script:alert(1) expreexpression(ssion(1) behavbehavior:ior:url(x) -moz-bind-moz-binding:ing:url(x) data:text/html .login > form { border-radius: 8px; }';
 $cleanCss = Options::sanitizeCss($cssBypass);
 el_assert(stripos($cleanCss, 'javascript:') === false, 'iterative sanitizeCss blocks nested javascript:');
 el_assert(stripos($cleanCss, 'expression(') === false, 'iterative sanitizeCss blocks nested expression(');
 el_assert(stripos($cleanCss, 'behavior:') === false, 'iterative sanitizeCss blocks nested behavior:');
 el_assert(stripos($cleanCss, '-moz-binding:') === false, 'iterative sanitizeCss blocks nested -moz-binding:');
 el_assert(stripos($cleanCss, 'data:') === false, 'sanitizeCss blocks data:');
-el_assert(!str_contains($cleanCss, '<') && !str_contains($cleanCss, '>'), 'sanitizeCss strips angle brackets');
-el_assert(str_contains($cleanCss, '.login { border-radius: 8px; }'), 'sanitizeCss preserves valid CSS');
+el_assert(stripos($cleanCss, '@import') === false, 'sanitizeCss blocks CSS hex-escaped @import');
+el_assert(!str_contains($cleanCss, '<'), 'sanitizeCss strips < angle bracket');
+el_assert(str_contains($cleanCss, '.login > form { border-radius: 8px; }'), 'sanitizeCss preserves valid CSS and >');
 
 // 3. WCAG 2.1 contrast calculation
 el_assert(Options::contrastColor('#0f172a') === '#ffffff', 'dark bg gets white foreground');
@@ -142,17 +152,38 @@ $renderer->renderFooterText();
 el_assert(ob_get_clean() === '', 'interim-login skips footer text');
 unset($_REQUEST['interim-login']);
 
-// 6. Generic login error applies only on failed login POST
+// 6. Generic login error applies only on credential-failure POST
 $GLOBALS['el_test_options'][ESTRO_LOGIN_OPTION] = ['generic_login_errors' => true];
 $_SERVER['REQUEST_METHOD'] = 'GET';
-unset($_POST['log']);
+unset($_POST['log'], $_POST['pwd'], $GLOBALS['errors']);
 el_assert($renderer->filterLoginErrors('Session expired') === 'Session expired', 'GET errors stay untouched');
 
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $_POST['log'] = 'admin';
+$_POST['pwd'] = '';
+el_assert($renderer->filterLoginErrors('Password field is empty') === 'Password field is empty', 'empty password error stays untouched');
+
+$_POST['pwd'] = 'wrongpass';
 $masked = $renderer->filterLoginErrors('Unknown username');
 el_assert(str_contains($masked, 'Invalid credentials'), 'failed login POST masks username enumeration');
-unset($_POST['log']);
+
+$GLOBALS['errors'] = new WP_Error(['2fa_failed']);
+el_assert($renderer->filterLoginErrors('2FA code invalid') === '2FA code invalid', 'non-credential WP_Error is not masked');
+$GLOBALS['errors'] = new WP_Error(['invalid_username']);
+el_assert(str_contains($renderer->filterLoginErrors('Unknown user'), 'Invalid credentials'), 'invalid_username WP_Error is masked');
+unset($_POST['log'], $_POST['pwd'], $GLOBALS['errors']);
+
+// Root-relative attachment URLs work cleanly in both body class and CSS vars
+$GLOBALS['el_test_attachments'][10] = '/wp-content/uploads/logo.png';
+$GLOBALS['el_test_options'][ESTRO_LOGIN_OPTION] = ['logo_id' => 10];
+$relClasses = $renderer->filterBodyClass(['login']);
+$renderer->enqueueStyles();
+el_assert(
+    in_array('estro-login--has-logo', $relClasses, true)
+    && str_contains($GLOBALS['el_test_inline_styles']['estro-login-styles'] ?? '', 'url("/wp-content/uploads/logo.png")'),
+    'root-relative attachment URL works for logo'
+);
+$GLOBALS['el_test_attachments'][10] = 'https://example.test/logo.png';
 
 // 7. Enqueue styles generates sanitized CSS custom vars + blocks evil filter injection
 $GLOBALS['el_test_options'][ESTRO_LOGIN_OPTION] = [
@@ -222,7 +253,7 @@ $phpFiles = [
 ];
 foreach ($phpFiles as $file) {
     $src = (string) file_get_contents($file);
-    preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(\s*'([^']+)'\s*,\s*'estro-login'\s*\)/", $src, $matches);
+    preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(\s*'((?:[^'\\\\]|\\\\.)*)'\s*,\s*'estro-login'\s*\)/", $src, $matches);
     foreach ($matches[1] as $msgid) {
         $normalized = str_replace("\\'", "'", $msgid);
         $potEscaped = str_replace('"', '\"', $normalized);

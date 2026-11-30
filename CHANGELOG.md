@@ -10,7 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Rebranded from **LoginCraft** (`logincraft`) to **Estro Login** (`estro-login`) under the **Estro** plugin suite.
 - Renamed option key (`estro_login_settings`), hooks (`estro_login_*`), constants (`ESTRO_LOGIN_*`), namespace (`EstroLogin`), and CSS/JS identifiers.
-- Added `Update URI: false` plugin header to prevent WordPress.org directory slug collisions.
 
 ## [1.1.0] - 2026-11-27
 

@@ -110,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         && String(preset.card_radius) === String(current.radius)
       );
       button.classList.toggle('is-active', matches);
+      button.setAttribute('aria-pressed', matches ? 'true' : 'false');
     });
   }
 
@@ -122,14 +123,10 @@ document.addEventListener('DOMContentLoaded', () => {
       layoutBadge.textContent = layoutLabels[layout] || layout;
     }
 
-    const rawBg = document.getElementById('el_bg_color')?.value || '';
-    const bgColor = isValidHex(rawBg) ? rawBg.trim() : '#f1f5f9';
-    const rawBgEnd = document.getElementById('el_bg_color_end')?.value.trim() || '';
-    const bgEnd = isValidHex(rawBgEnd) ? rawBgEnd : '';
-    const rawCardBg = document.getElementById('el_card_bg_color')?.value || '';
-    const cardBg = isValidHex(rawCardBg) ? rawCardBg.trim() : '#ffffff';
-    const rawPrimary = document.getElementById('el_primary_color')?.value || '';
-    const primary = isValidHex(rawPrimary) ? rawPrimary.trim() : '#0f172a';
+    const bgColor = expandHex(document.getElementById('el_bg_color')?.value || '') || '#f1f5f9';
+    const bgEnd = expandHex(document.getElementById('el_bg_color_end')?.value || '');
+    const cardBg = expandHex(document.getElementById('el_card_bg_color')?.value || '') || '#ffffff';
+    const primary = expandHex(document.getElementById('el_primary_color')?.value || '') || '#0f172a';
     const radius = form.querySelector('input[name$="[card_radius]"]:checked')?.value || '8';
     const logoHeight = logoHeightInput?.value || '64';
     const overlay = Number(bgOverlayInput?.value || '45');
@@ -156,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         previewLogoImg.src = effectiveLogo;
         previewLogoWrap.classList.remove('is-fallback');
       } else {
-        previewLogoImg.src = '';
+        previewLogoImg.removeAttribute('src');
         previewLogoWrap.classList.add('is-fallback');
       }
     }
@@ -224,6 +221,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setColorField('el_bg_color', preset.bg_color || '#f1f5f9');
       setColorField('el_bg_color_end', preset.bg_color_end || '');
+      const bgEndSwatch = document.getElementById('el_bg_color_end')?.closest('[data-color-control]')?.querySelector('[data-color-swatch]');
+      if (!preset.bg_color_end && bgEndSwatch) {
+        bgEndSwatch.value = expandHex(preset.bg_color || '') || '#f1f5f9';
+      }
       setColorField('el_card_bg_color', preset.card_bg_color || '#ffffff');
       setColorField('el_primary_color', preset.primary_color || '#0f172a');
 
@@ -255,21 +256,26 @@ document.addEventListener('DOMContentLoaded', () => {
     swatch?.addEventListener('input', () => {
       if (hexInput) {
         hexInput.value = swatch.value;
+        hexInput.setAttribute('aria-invalid', 'false');
       }
-      updatePreview();
     });
 
     hexInput?.addEventListener('input', () => {
-      const expanded = expandHex(hexInput.value);
+      const raw = hexInput.value.trim();
+      const expanded = expandHex(raw);
       if (expanded && swatch) {
         swatch.value = expanded;
       }
-      updatePreview();
+      hexInput.setAttribute('aria-invalid', raw !== '' && !expanded ? 'true' : 'false');
     });
 
     clearBtn?.addEventListener('click', () => {
       if (hexInput) {
         hexInput.value = '';
+        hexInput.setAttribute('aria-invalid', 'false');
+      }
+      if (swatch) {
+        swatch.value = expandHex(document.getElementById('el_bg_color')?.value || '') || '#f1f5f9';
       }
       updatePreview();
     });
@@ -304,14 +310,22 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       frame.on('select', () => {
-        const attachment = frame.state().get('selection').first().toJSON();
+        const selected = frame.state().get('selection')?.first();
+        if (!selected) {
+          return;
+        }
+        const attachment = selected.toJSON();
         const url = attachment.sizes?.large?.url || attachment.sizes?.medium?.url || attachment.url || '';
 
         if (input) {
           input.value = String(attachment.id || 0);
         }
         if (previewImg && previewBox) {
-          previewImg.src = url;
+          if (url) {
+            previewImg.src = url;
+          } else {
+            previewImg.removeAttribute('src');
+          }
           previewBox.classList.toggle('is-empty', url === '');
         }
         if (removeBtn) {
@@ -329,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
         input.value = '0';
       }
       if (previewImg && previewBox) {
-        previewImg.src = '';
+        previewImg.removeAttribute('src');
         previewBox.classList.add('is-empty');
       }
       removeBtn.hidden = true;
@@ -398,18 +412,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      if (data.logo_height !== undefined && logoHeightInput) {
+      const isValidNum = (v) => (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()));
+      if (isValidNum(data.logo_height) && logoHeightInput) {
         const val = Math.max(24, Math.min(160, Math.round(Number(data.logo_height))));
-        if (!Number.isNaN(val)) {
-          logoHeightInput.value = String(val);
-        }
+        logoHeightInput.value = String(val);
       }
 
-      if (data.bg_overlay !== undefined && bgOverlayInput) {
+      if (isValidNum(data.bg_overlay) && bgOverlayInput) {
         const val = Math.max(0, Math.min(90, Math.round(Number(data.bg_overlay))));
-        if (!Number.isNaN(val)) {
-          bgOverlayInput.value = String(val);
-        }
+        bgOverlayInput.value = String(val);
       }
 
       ['bg_color', 'card_bg_color', 'primary_color'].forEach((key) => {
@@ -443,10 +454,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       ['hide_language_switcher', 'hide_back_to_blog', 'generic_login_errors'].forEach((key) => {
-        if (data[key] !== undefined) {
+        if (typeof data[key] === 'boolean') {
           const checkbox = form.querySelector(`input[type="checkbox"][name$="[${key}]"]`);
           if (checkbox) {
-            checkbox.checked = Boolean(data[key]);
+            checkbox.checked = data[key];
           }
         }
       });
@@ -473,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       showTransferStatus(transferWrap.getAttribute('data-msg-exported') || 'Settings exported to JSON.');
     });
 
@@ -490,6 +501,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Estro Login JSON file.';
       try {
         const parsed = JSON.parse(await file.text());
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'estro-login') {
+          showTransferStatus(invalidMsg, true);
+          return;
+        }
         const candidate = (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings))
           ? parsed.settings
           : parsed;

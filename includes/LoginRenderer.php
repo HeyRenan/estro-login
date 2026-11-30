@@ -36,11 +36,11 @@ final class LoginRenderer
         $classes[] = 'estro-login';
         $classes[] = 'estro-login--' . $layout;
 
-        if ($this->resolveLogoUrl($options) !== '') {
+        if ($this->formatCssUrl($this->resolveLogoUrl($options)) !== 'none') {
             $classes[] = 'estro-login--has-logo';
         }
 
-        if (!$this->isInterimLogin() && $this->resolveBgImageUrl($options) !== '') {
+        if (!$this->isInterimLogin() && $this->formatCssUrl($this->resolveBgImageUrl($options)) !== 'none') {
             $classes[] = 'estro-login--has-bg-image';
         }
 
@@ -119,6 +119,23 @@ final class LoginRenderer
             return $error;
         }
 
+        global $errors;
+        if ($errors instanceof \WP_Error) {
+            $codes = $errors->get_error_codes();
+            $credentialCodes = ['invalid_username', 'invalid_email', 'incorrect_password'];
+            if ($codes === [] || array_diff($codes, $credentialCodes) !== []) {
+                return $error;
+            }
+        } else {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Inspecting login fields without nonce.
+            $rawLog = is_string($_POST['log']) ? trim(wp_unslash($_POST['log'])) : '';
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Inspecting login fields without nonce.
+            $rawPwd = isset($_POST['pwd']) && is_string($_POST['pwd']) ? trim(wp_unslash($_POST['pwd'])) : '';
+            if ($rawLog === '' || $rawPwd === '') {
+                return $error;
+            }
+        }
+
         $message = sprintf(
             '<strong>%s</strong> %s',
             esc_html__('Error:', 'estro-login'),
@@ -153,7 +170,8 @@ final class LoginRenderer
         $primaryText = Options::contrastColor($primary);
 
         $bgImageUrl = $this->isInterimLogin() ? '' : $this->resolveBgImageUrl($options);
-        $hasBodyBgImage = $bgImageUrl !== '' && $options['layout'] !== 'split';
+        $formattedBgImage = $this->formatCssUrl($bgImageUrl);
+        $hasBodyBgImage = $formattedBgImage !== 'none' && $options['layout'] !== 'split';
         $bgContrastSample = $bgEnd !== '' ? $bgEnd : $bgColor;
         $outerContrastSource = ($hasBodyBgImage && (int) $options['bg_overlay'] >= 35) ? '#0f172a' : $bgContrastSample;
         $outerText = $this->isInterimLogin()
@@ -176,8 +194,8 @@ final class LoginRenderer
             '--el-radius'        => ((int) $options['card_radius']) . 'px',
             '--el-logo-url'      => $this->formatCssUrl($logoUrl),
             '--el-logo-height'   => ((int) $options['logo_height']) . 'px',
-            '--el-bg-image'      => $this->formatCssUrl($bgImageUrl),
-            '--el-overlay-alpha' => $bgImageUrl !== '' ? $overlayAlpha : '0',
+            '--el-bg-image'      => $formattedBgImage,
+            '--el-overlay-alpha' => $formattedBgImage !== 'none' ? $overlayAlpha : '0',
         ];
 
         $filteredVars = apply_filters('estro_login_css_vars', $vars, $options);
@@ -187,7 +205,7 @@ final class LoginRenderer
 
         $declarations = '';
         foreach ($vars as $prop => $val) {
-            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop)) {
+            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop) || !is_scalar($val)) {
                 continue;
             }
             $safeVal = str_replace(['<', '>', '{', '}', ';'], '', Options::sanitizeCss((string) $val));
@@ -219,16 +237,21 @@ final class LoginRenderer
 
     private function formatCssUrl(string $url): string
     {
-        if ($url === '') {
+        $trimmed = trim($url);
+        if ($trimmed === '') {
             return 'none';
         }
 
-        $scheme = wp_parse_url($url, PHP_URL_SCHEME);
-        if (!in_array(strtolower((string) $scheme), ['http', 'https'], true)) {
-            return 'none';
+        $isRootRelative = str_starts_with($trimmed, '/') && !str_starts_with($trimmed, '//');
+        if (!$isRootRelative) {
+            $scheme = wp_parse_url($trimmed, PHP_URL_SCHEME);
+            if (!in_array(strtolower((string) $scheme), ['http', 'https'], true)) {
+                return 'none';
+            }
         }
 
-        $safe = str_replace(['"', "'", '(', ')', '\\', '<', '>', "\r", "\n"], '', esc_url_raw($url));
+        $sanitized = $isRootRelative ? $trimmed : esc_url_raw($trimmed);
+        $safe = str_replace(['"', "'", '(', ')', '\\', '<', '>', "\r", "\n"], '', $sanitized);
 
         return $safe !== '' ? 'url("' . $safe . '")' : 'none';
     }

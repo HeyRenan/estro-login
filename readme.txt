@@ -52,7 +52,6 @@ Yes. When `interim-login` is active, Estro Login automatically keeps the layout 
 
 = 1.2.0 =
 * Rebranded from LoginCraft to **Estro Login** (`estro-login`) as part of the Estro plugin suite.
-* Added `Update URI: false` header to prevent WordPress.org slug collisions with unrelated plugins.
 
 = 1.1.0 =
 * Added JSON Export & Import for portable settings across sites (excluding site-specific media IDs).

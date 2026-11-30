@@ -37,12 +37,21 @@ register_activation_hook(__FILE__, static function (): void {
 });
 
 add_action('init', static function (): void {
-    if (!is_textdomain_loaded('estro-login')) {
-        $locale = determine_locale();
-        $l10nFile = ESTRO_LOGIN_DIR . 'languages/estro-login-' . $locale . '.l10n.php';
-        if (is_readable($l10nFile)) {
-            load_textdomain('estro-login', $l10nFile, $locale);
+    if (is_textdomain_loaded('estro-login')) {
+        return;
+    }
+
+    $locale = sanitize_file_name(determine_locale());
+    if (defined('WP_LANG_DIR')) {
+        $langDir = WP_LANG_DIR . '/plugins/estro-login-' . $locale;
+        if (is_readable($langDir . '.l10n.php') || is_readable($langDir . '.mo')) {
+            return;
         }
+    }
+
+    $l10nFile = ESTRO_LOGIN_DIR . 'languages/estro-login-' . $locale . '.l10n.php';
+    if (is_readable($l10nFile)) {
+        load_textdomain('estro-login', $l10nFile, $locale);
     }
 });
 

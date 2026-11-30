@@ -19,6 +19,28 @@ $GLOBALS['el_test_enqueued_styles'] = [];
 $GLOBALS['el_test_inline_styles'] = [];
 $GLOBALS['el_test_can_manage'] = true;
 
+class WP_Error
+{
+    /** @var array<int, string> */
+    private array $codes;
+
+    /**
+     * @param array<int, string> $codes
+     */
+    public function __construct(array $codes = [])
+    {
+        $this->codes = $codes;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function get_error_codes(): array
+    {
+        return $this->codes;
+    }
+}
+
 function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 {
     foreach ($GLOBALS['el_test_filters'][$hook] ?? [] as $callback) {
