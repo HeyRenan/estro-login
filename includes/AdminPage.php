@@ -629,7 +629,7 @@ final class AdminPage
         $id = 'el_' . $key;
         $classes = trim('el-field ' . $extraClass);
         ?>
-        <div class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . $wrapperAttr : ''; ?>>
+        <div class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . esc_attr($wrapperAttr) : ''; ?>>
             <label class="el-label" for="<?php echo esc_attr($id); ?>">
                 <span><?php echo esc_html($label); ?></span>
                 <strong id="<?php echo esc_attr($badgeId); ?>" class="el-range-badge"><?php echo esc_html($value . $unit); ?></strong>

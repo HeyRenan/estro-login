@@ -127,9 +127,9 @@ final class LoginRenderer
                 return $error;
             }
         } else {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Inspecting login fields without nonce.
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only checking emptiness without storing or echoing.
             $rawLog = is_string($_POST['log']) ? trim(wp_unslash($_POST['log'])) : '';
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Inspecting login fields without nonce.
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only checking emptiness without storing or echoing.
             $rawPwd = isset($_POST['pwd']) && is_string($_POST['pwd']) ? trim(wp_unslash($_POST['pwd'])) : '';
             if ($rawLog === '' || $rawPwd === '') {
                 return $error;
