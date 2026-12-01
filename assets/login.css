@@ -120,6 +120,9 @@ body.estro-login #login form .description {
 body.estro-login #login .input,
 body.estro-login #login input[type="text"],
 body.estro-login #login input[type="password"] {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 16px;
   min-height: 44px;
   padding: 8px 12px;
   font-size: 15px;
@@ -152,10 +155,15 @@ body.estro-login #login input[type="password"]:focus-visible {
 }
 
 body.estro-login #login .wp-pwd .button.wp-hide-pw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   top: 2px;
   inset-inline-end: 2px;
+  width: 40px;
   height: 40px;
-  color: #64748b;
+  padding: 0;
+  color: #475569;
 }
 
 body.estro-login #login .forgetmenot {
@@ -270,6 +278,7 @@ body.estro-login--minimal #login form {
   color: var(--el-outer-text, #0f172a);
 }
 
+body.estro-login--minimal #login form a,
 body.estro-login--minimal #login form label,
 body.estro-login--minimal #login .forgetmenot label,
 body.estro-login--minimal #login .forgetmenot .dashicons,
@@ -285,14 +294,15 @@ body.estro-login--split .estro-login-aside {
 @media (min-width: 900px) {
   body.estro-login--split:not(.interim-login) {
     --el-outer-text: var(--el-card-text, #0f172a);
-    padding-left: calc(52vw + 24px);
+    padding-inline-start: calc(52vw + 24px);
     background: var(--el-card-bg, #ffffff);
   }
 
   body.estro-login--split:not(.interim-login) .estro-login-aside {
     display: block;
     position: fixed;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline-start: 0;
     width: 52vw;
     z-index: 0;
     background: var(--el-bg-surface, #f1f5f9);

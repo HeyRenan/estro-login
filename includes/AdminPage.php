@@ -174,7 +174,6 @@ final class AdminPage
         }
 
         $options = Options::get();
-        $presets = self::presets();
         $defaults = Options::defaults();
 
         $logoUrl = $options['logo_id'] > 0 ? (wp_get_attachment_image_url((int) $options['logo_id'], 'medium') ?: '') : '';
@@ -213,260 +212,15 @@ final class AdminPage
             <div class="el-grid">
                 <div class="el-controls">
                     <form id="estro-login-form" action="<?php echo esc_url(admin_url('options.php')); ?>" method="post">
-                        <?php settings_fields(self::OPTION_GROUP); ?>
-
-                        <section class="el-card">
-                            <h2><?php esc_html_e('Quick Presets', 'estro-login'); ?></h2>
-                            <div class="el-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
-                                <?php foreach ($presets as $presetSlug => $preset) : ?>
-                                    <button type="button" class="el-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
-                                        <span class="el-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>; --swatch-accent: <?php echo esc_attr((string) $preset['primary_color']); ?>;" aria-hidden="true"></span>
-                                        <span><?php echo esc_html((string) $preset['label']); ?></span>
-                                    </button>
-                                <?php endforeach; ?>
-                            </div>
-                        </section>
-
-                        <section class="el-card">
-                            <h2><?php esc_html_e('Layout & Branding', 'estro-login'); ?></h2>
-
-                            <fieldset class="el-field el-fieldset">
-                                <legend class="el-label"><?php esc_html_e('Page layout', 'estro-login'); ?></legend>
-                                <div class="el-layouts">
-                                    <?php foreach ($layoutLabels as $slug => $label) : ?>
-                                        <label class="el-layout-option">
-                                            <input
-                                                type="radio"
-                                                name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[layout]"
-                                                value="<?php echo esc_attr($slug); ?>"
-                                                <?php checked($options['layout'], $slug); ?>
-                                            >
-                                            <span class="el-layout-box el-layout-box--<?php echo esc_attr($slug); ?>" aria-hidden="true"></span>
-                                            <span><?php echo esc_html($label); ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </fieldset>
-
-                            <div class="el-field">
-                                <span class="el-label"><?php esc_html_e('Logo', 'estro-login'); ?></span>
-                                <div class="el-media" data-media-picker="logo" data-media-title="<?php esc_attr_e('Select logo', 'estro-login'); ?>" data-media-button="<?php esc_attr_e('Use image', 'estro-login'); ?>">
-                                    <input
-                                        type="hidden"
-                                        id="el_logo_id"
-                                        name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[logo_id]"
-                                        value="<?php echo esc_attr((string) $options['logo_id']); ?>"
-                                    >
-                                    <div class="el-media__preview <?php echo $logoUrl === '' ? 'is-empty' : ''; ?>">
-                                        <img <?php echo $logoUrl !== '' ? 'src="' . esc_url($logoUrl) . '"' : ''; ?> alt="">
-                                    </div>
-                                    <div class="el-media__actions">
-                                        <div class="el-media__btn-row">
-                                            <button type="button" class="el-btn-secondary" data-media-select><?php esc_html_e('Select logo', 'estro-login'); ?></button>
-                                            <button type="button" class="el-btn-danger" data-media-remove aria-label="<?php esc_attr_e('Remove logo', 'estro-login'); ?>" <?php echo $logoUrl === '' ? 'hidden' : ''; ?>>
-                                                <?php esc_html_e('Remove', 'estro-login'); ?>
-                                            </button>
-                                        </div>
-                                        <p class="description"><?php esc_html_e('When empty, automatically falls back to the Site Custom Logo.', 'estro-login'); ?></p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="el-field">
-                                <label class="el-label" for="el_logo_height">
-                                    <span><?php esc_html_e('Logo height', 'estro-login'); ?></span>
-                                    <strong id="el_logo_height_val" class="el-range-badge"><?php echo esc_html((string) $options['logo_height']); ?>px</strong>
-                                </label>
-                                <input
-                                    type="range"
-                                    id="el_logo_height"
-                                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[logo_height]"
-                                    min="24"
-                                    max="160"
-                                    step="2"
-                                    value="<?php echo esc_attr((string) $options['logo_height']); ?>"
-                                >
-                            </div>
-                        </section>
-
-                        <section class="el-card">
-                            <h2><?php esc_html_e('Colors & Background', 'estro-login'); ?></h2>
-
-                            <div class="el-colors-grid">
-                                <?php $this->renderColorInput('bg_color', __('Background', 'estro-login'), (string) $options['bg_color'], (string) $defaults['bg_color']); ?>
-                                <?php $this->renderColorInput('bg_color_end', __('Gradient end (optional)', 'estro-login'), (string) $options['bg_color_end'], (string) $options['bg_color'], true); ?>
-                                <?php $this->renderColorInput('card_bg_color', __('Card background', 'estro-login'), (string) $options['card_bg_color'], (string) $defaults['card_bg_color']); ?>
-                                <?php $this->renderColorInput('primary_color', __('Primary color', 'estro-login'), (string) $options['primary_color'], (string) $defaults['primary_color']); ?>
-                            </div>
-
-                            <div class="el-field">
-                                <span class="el-label"><?php esc_html_e('Background image', 'estro-login'); ?></span>
-                                <div class="el-media" data-media-picker="bg" data-media-title="<?php esc_attr_e('Select background image', 'estro-login'); ?>" data-media-button="<?php esc_attr_e('Use image', 'estro-login'); ?>">
-                                    <input
-                                        type="hidden"
-                                        id="el_bg_image_id"
-                                        name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[bg_image_id]"
-                                        value="<?php echo esc_attr((string) $options['bg_image_id']); ?>"
-                                    >
-                                    <div class="el-media__preview el-media__preview--bg <?php echo $bgImageUrl === '' ? 'is-empty' : ''; ?>">
-                                        <img <?php echo $bgImageUrl !== '' ? 'src="' . esc_url($bgImageUrl) . '"' : ''; ?> alt="">
-                                    </div>
-                                    <div class="el-media__actions">
-                                        <div class="el-media__btn-row">
-                                            <button type="button" class="el-btn-secondary" data-media-select aria-label="<?php esc_attr_e('Select background image', 'estro-login'); ?>"><?php esc_html_e('Select image', 'estro-login'); ?></button>
-                                            <button type="button" class="el-btn-danger" data-media-remove aria-label="<?php esc_attr_e('Remove background image', 'estro-login'); ?>" <?php echo $bgImageUrl === '' ? 'hidden' : ''; ?>>
-                                                <?php esc_html_e('Remove', 'estro-login'); ?>
-                                            </button>
-                                        </div>
-                                        <p class="description"><?php esc_html_e('In Split layout, the image fills the side panel.', 'estro-login'); ?></p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="el-field <?php echo $bgImageUrl === '' ? 'is-muted' : ''; ?>" data-overlay-field>
-                                <label class="el-label" for="el_bg_overlay">
-                                    <span><?php esc_html_e('Background overlay', 'estro-login'); ?></span>
-                                    <strong id="el_bg_overlay_val" class="el-range-badge"><?php echo esc_html((string) $options['bg_overlay']); ?>%</strong>
-                                </label>
-                                <input
-                                    type="range"
-                                    id="el_bg_overlay"
-                                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[bg_overlay]"
-                                    min="0"
-                                    max="90"
-                                    step="5"
-                                    value="<?php echo esc_attr((string) $options['bg_overlay']); ?>"
-                                >
-                            </div>
-
-                            <fieldset class="el-field el-fieldset">
-                                <legend class="el-label"><?php esc_html_e('Form border radius', 'estro-login'); ?></legend>
-                                <div class="el-pills">
-                                    <?php
-                                    $radiiLabels = [
-                                        0  => __('Sharp (0px)', 'estro-login'),
-                                        8  => __('Standard (8px)', 'estro-login'),
-                                        16 => __('Rounded (16px)', 'estro-login'),
-                                    ];
-                                    foreach ($radiiLabels as $radius => $label) :
-                                        ?>
-                                        <label class="el-pill">
-                                            <input
-                                                type="radio"
-                                                name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[card_radius]"
-                                                value="<?php echo esc_attr((string) $radius); ?>"
-                                                <?php checked((int) $options['card_radius'], $radius); ?>
-                                            >
-                                            <span><?php echo esc_html($label); ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </fieldset>
-                        </section>
-
-                        <section class="el-card">
-                            <h2><?php esc_html_e('UX & Security', 'estro-login'); ?></h2>
-
-                            <div class="el-field">
-                                <label class="el-label" for="el_welcome_text"><?php esc_html_e('Welcome message (optional)', 'estro-login'); ?></label>
-                                <input
-                                    type="text"
-                                    id="el_welcome_text"
-                                    class="el-input"
-                                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[welcome_text]"
-                                    value="<?php echo esc_attr((string) $options['welcome_text']); ?>"
-                                    placeholder="<?php esc_attr_e('e.g. Sign in to manage your site.', 'estro-login'); ?>"
-                                    maxlength="160"
-                                >
-                            </div>
-
-                            <div class="el-field">
-                                <label class="el-label" for="el_footer_text"><?php esc_html_e('Footer note (optional)', 'estro-login'); ?></label>
-                                <input
-                                    type="text"
-                                    id="el_footer_text"
-                                    class="el-input"
-                                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[footer_text]"
-                                    value="<?php echo esc_attr((string) $options['footer_text']); ?>"
-                                    placeholder="<?php esc_attr_e('e.g. Need help? support@example.com', 'estro-login'); ?>"
-                                    maxlength="160"
-                                >
-                            </div>
-
-                            <div class="el-toggles">
-                                <label class="el-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_language_switcher]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_language_switcher]"
-                                        value="1"
-                                        <?php checked((bool) $options['hide_language_switcher']); ?>
-                                    >
-                                    <span class="el-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Hide language switcher', 'estro-login'); ?></span>
-                                </label>
-
-                                <label class="el-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_back_to_blog]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[hide_back_to_blog]"
-                                        value="1"
-                                        <?php checked((bool) $options['hide_back_to_blog']); ?>
-                                    >
-                                    <span class="el-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Hide "Back to site" link', 'estro-login'); ?></span>
-                                </label>
-
-                                <label class="el-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[generic_login_errors]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[generic_login_errors]"
-                                        value="1"
-                                        <?php checked((bool) $options['generic_login_errors']); ?>
-                                    >
-                                    <span class="el-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Generic login error message (prevents username enumeration)', 'estro-login'); ?></span>
-                                </label>
-                            </div>
-                        </section>
-
-                        <section class="el-card">
-                            <h2><?php esc_html_e('Custom CSS', 'estro-login'); ?></h2>
-                            <div class="el-field">
-                                <label class="screen-reader-text" for="el_custom_css"><?php esc_html_e('Custom CSS', 'estro-login'); ?></label>
-                                <textarea
-                                    id="el_custom_css"
-                                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[custom_css]"
-                                    rows="4"
-                                    class="el-code"
-                                    placeholder=".estro-login #login form { ... }"
-                                ><?php echo esc_textarea((string) $options['custom_css']); ?></textarea>
-                            </div>
-                        </section>
-
-                        <section
-                            class="el-card"
-                            data-transfer
-                            data-version="<?php echo esc_attr(ESTRO_LOGIN_VERSION); ?>"
-                            data-msg-exported="<?php esc_attr_e('Settings exported to JSON.', 'estro-login'); ?>"
-                            data-msg-imported="<?php esc_attr_e('Settings loaded into preview. Click "Save changes" to apply.', 'estro-login'); ?>"
-                            data-msg-invalid="<?php esc_attr_e('Invalid Estro Login JSON file.', 'estro-login'); ?>"
-                        >
-                            <h2><?php esc_html_e('Export & Import', 'estro-login'); ?></h2>
-                            <p class="el-transfer-desc"><?php esc_html_e('Transfer layout, colors, text, toggles, and Custom CSS between sites. Logos and background images stay site-specific.', 'estro-login'); ?></p>
-                            <div class="el-transfer-row">
-                                <button type="button" class="el-btn-secondary" data-transfer-export>
-                                    <?php esc_html_e('Export JSON', 'estro-login'); ?>
-                                </button>
-                                <button type="button" class="el-btn-secondary" data-transfer-import>
-                                    <?php esc_html_e('Import JSON', 'estro-login'); ?>
-                                </button>
-                                <input type="file" accept="application/json,.json" data-transfer-file hidden>
-                            </div>
-                            <p class="el-transfer-status" data-transfer-status role="status" aria-live="polite" hidden></p>
-                        </section>
+                        <?php
+                        settings_fields(self::OPTION_GROUP);
+                        $this->renderPresetsSection();
+                        $this->renderLayoutSection($options, $layoutLabels, $logoUrl);
+                        $this->renderAppearanceSection($options, $defaults, $bgImageUrl);
+                        $this->renderSecuritySection($options);
+                        $this->renderCustomCssSection($options);
+                        $this->renderTransferSection();
+                        ?>
 
                         <div class="el-actions">
                             <?php submit_button(__('Save changes', 'estro-login'), 'primary', 'submit', false); ?>
@@ -487,74 +241,434 @@ final class AdminPage
                     </form>
                 </div>
 
-                <aside class="el-preview-col">
-                    <div class="el-preview-wrap">
-                        <div class="el-preview-head">
-                            <div class="el-preview-head__meta">
-                                <strong><?php esc_html_e('Live preview', 'estro-login'); ?></strong>
-                                <span id="el_preview_layout_badge" class="el-preview-badge"><?php echo esc_html($layoutLabels[(string) $options['layout']] ?? (string) $options['layout']); ?></span>
-                            </div>
+                <?php $this->renderPreviewColumn($options, $layoutLabels, $effectiveLogoUrl, $fallbackLogoUrl, $bgImageUrl, $siteName); ?>
+            </div>
+        </div>
+        <?php
+    }
 
-                            <div class="el-preview-modes" role="group" aria-label="<?php esc_attr_e('Preview viewport', 'estro-login'); ?>">
-                                <button type="button" class="el-preview-mode" data-preview-mode="desktop" aria-pressed="true">
-                                    <?php esc_html_e('Desktop', 'estro-login'); ?>
-                                </button>
-                                <button type="button" class="el-preview-mode" data-preview-mode="mobile" aria-pressed="false">
-                                    <?php esc_html_e('Mobile', 'estro-login'); ?>
-                                </button>
-                            </div>
-                        </div>
+    private function renderPresetsSection(): void
+    {
+        $presets = self::presets();
+        ?>
+        <section class="el-card">
+            <h2><?php esc_html_e('Quick Presets', 'estro-login'); ?></h2>
+            <div class="el-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
+                <?php foreach ($presets as $presetSlug => $preset) : ?>
+                    <button type="button" class="el-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
+                        <span class="el-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>; --swatch-accent: <?php echo esc_attr((string) $preset['primary_color']); ?>;" aria-hidden="true"></span>
+                        <span><?php echo esc_html((string) $preset['label']); ?></span>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php
+    }
 
-                        <div id="el_preview_viewport" class="el-preview-viewport">
-                            <div
-                                id="estro-login-preview"
-                                class="el-preview el-preview--<?php echo esc_attr((string) $options['layout']); ?> <?php echo $bgImageUrl !== '' ? 'is-has-bg-image' : ''; ?>"
-                                data-fallback-logo="<?php echo esc_url($fallbackLogoUrl); ?>"
-                                data-layout-labels="<?php echo esc_attr((string) wp_json_encode($layoutLabels)); ?>"
-                                aria-hidden="true"
+    /**
+     * @param array<string, mixed>  $options
+     * @param array<string, string> $layoutLabels
+     */
+    private function renderLayoutSection(array $options, array $layoutLabels, string $logoUrl): void
+    {
+        ?>
+        <section class="el-card">
+            <h2><?php esc_html_e('Layout & Branding', 'estro-login'); ?></h2>
+
+            <fieldset class="el-field el-fieldset">
+                <legend class="el-label"><?php esc_html_e('Page layout', 'estro-login'); ?></legend>
+                <div class="el-layouts">
+                    <?php foreach ($layoutLabels as $slug => $label) : ?>
+                        <label class="el-layout-option">
+                            <input
+                                type="radio"
+                                name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[layout]"
+                                value="<?php echo esc_attr($slug); ?>"
+                                <?php checked($options['layout'], $slug); ?>
                             >
-                                <div class="el-preview__aside"></div>
-                                <div class="el-preview__main">
-                                    <div class="el-preview__stage">
-                                        <div class="el-preview__logo <?php echo $effectiveLogoUrl === '' ? 'is-fallback' : ''; ?>">
-                                            <img <?php echo $effectiveLogoUrl !== '' ? 'src="' . esc_url($effectiveLogoUrl) . '"' : ''; ?> alt="">
-                                            <span class="el-preview__site-name"><?php echo esc_html($siteName); ?></span>
-                                        </div>
+                            <span class="el-layout-box el-layout-box--<?php echo esc_attr($slug); ?>" aria-hidden="true"></span>
+                            <span><?php echo esc_html($label); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
 
-                                        <p class="el-preview__welcome" <?php echo $options['welcome_text'] === '' ? 'hidden' : ''; ?>>
-                                            <?php echo esc_html((string) $options['welcome_text']); ?>
-                                        </p>
+            <?php
+            $this->renderMediaField(
+                'logo_id',
+                'logo',
+                __('Logo', 'estro-login'),
+                (int) $options['logo_id'],
+                $logoUrl,
+                __('Select logo', 'estro-login'),
+                __('Select logo', 'estro-login'),
+                __('Remove logo', 'estro-login'),
+                __('When empty, automatically falls back to the Site Custom Logo.', 'estro-login'),
+                false
+            );
 
-                                        <div class="el-preview__card">
-                                            <div class="el-preview__field">
-                                                <span><?php esc_html_e('Username or Email Address', 'estro-login'); ?></span>
-                                                <div class="el-preview__input"></div>
-                                            </div>
-                                            <div class="el-preview__field">
-                                                <span><?php esc_html_e('Password', 'estro-login'); ?></span>
-                                                <div class="el-preview__input"></div>
-                                            </div>
-                                            <div class="el-preview__btn"><?php esc_html_e('Log In', 'estro-login'); ?></div>
-                                        </div>
+            $this->renderRangeField(
+                'logo_height',
+                'el_logo_height_val',
+                __('Logo height', 'estro-login'),
+                (int) $options['logo_height'],
+                24,
+                160,
+                2,
+                'px'
+            );
+            ?>
+        </section>
+        <?php
+    }
 
-                                        <div class="el-preview__links">
-                                            <span><?php esc_html_e('Lost your password?', 'estro-login'); ?></span>
-                                            <span class="el-preview__back" <?php echo !empty($options['hide_back_to_blog']) ? 'hidden' : ''; ?>>
-                                                &larr; <?php echo esc_html($siteName); ?>
-                                            </span>
-                                        </div>
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $defaults
+     */
+    private function renderAppearanceSection(array $options, array $defaults, string $bgImageUrl): void
+    {
+        $radiiLabels = [
+            '0'  => __('Sharp (0px)', 'estro-login'),
+            '8'  => __('Standard (8px)', 'estro-login'),
+            '16' => __('Rounded (16px)', 'estro-login'),
+        ];
+        ?>
+        <section class="el-card">
+            <h2><?php esc_html_e('Colors & Background', 'estro-login'); ?></h2>
 
-                                        <p class="el-preview__footer" <?php echo $options['footer_text'] === '' ? 'hidden' : ''; ?>>
-                                            <?php echo esc_html((string) $options['footer_text']); ?>
-                                        </p>
-                                    </div>
+            <div class="el-colors-grid">
+                <?php
+                $this->renderColorInput('bg_color', __('Background', 'estro-login'), (string) $options['bg_color'], (string) $defaults['bg_color']);
+                $this->renderColorInput('bg_color_end', __('Gradient end (optional)', 'estro-login'), (string) $options['bg_color_end'], (string) $options['bg_color'], true);
+                $this->renderColorInput('card_bg_color', __('Card background', 'estro-login'), (string) $options['card_bg_color'], (string) $defaults['card_bg_color']);
+                $this->renderColorInput('primary_color', __('Primary color', 'estro-login'), (string) $options['primary_color'], (string) $defaults['primary_color']);
+                ?>
+            </div>
+
+            <?php
+            $this->renderMediaField(
+                'bg_image_id',
+                'bg',
+                __('Background image', 'estro-login'),
+                (int) $options['bg_image_id'],
+                $bgImageUrl,
+                __('Select background image', 'estro-login'),
+                __('Select image', 'estro-login'),
+                __('Remove background image', 'estro-login'),
+                __('In Split layout, the image fills the side panel.', 'estro-login'),
+                true
+            );
+
+            $this->renderRangeField(
+                'bg_overlay',
+                'el_bg_overlay_val',
+                __('Background overlay', 'estro-login'),
+                (int) $options['bg_overlay'],
+                0,
+                90,
+                5,
+                '%',
+                $bgImageUrl === '' ? 'is-muted' : '',
+                'data-overlay-field'
+            );
+
+            $this->renderRadioPills('card_radius', __('Form border radius', 'estro-login'), $radiiLabels, (string) $options['card_radius']);
+            ?>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function renderSecuritySection(array $options): void
+    {
+        ?>
+        <section class="el-card">
+            <h2><?php esc_html_e('UX & Security', 'estro-login'); ?></h2>
+
+            <div class="el-field">
+                <label class="el-label" for="el_welcome_text"><?php esc_html_e('Welcome message (optional)', 'estro-login'); ?></label>
+                <input
+                    type="text"
+                    id="el_welcome_text"
+                    class="el-input"
+                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[welcome_text]"
+                    value="<?php echo esc_attr((string) $options['welcome_text']); ?>"
+                    placeholder="<?php esc_attr_e('e.g. Sign in to manage your site.', 'estro-login'); ?>"
+                    maxlength="160"
+                >
+            </div>
+
+            <div class="el-field">
+                <label class="el-label" for="el_footer_text"><?php esc_html_e('Footer note (optional)', 'estro-login'); ?></label>
+                <input
+                    type="text"
+                    id="el_footer_text"
+                    class="el-input"
+                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[footer_text]"
+                    value="<?php echo esc_attr((string) $options['footer_text']); ?>"
+                    placeholder="<?php esc_attr_e('e.g. Need help? support@example.com', 'estro-login'); ?>"
+                    maxlength="160"
+                >
+            </div>
+
+            <div class="el-toggles">
+                <?php
+                $this->renderToggle('hide_language_switcher', __('Hide language switcher', 'estro-login'), (bool) $options['hide_language_switcher']);
+                $this->renderToggle('hide_back_to_blog', __('Hide "Back to site" link', 'estro-login'), (bool) $options['hide_back_to_blog']);
+                $this->renderToggle('generic_login_errors', __('Generic login error message (prevents username enumeration)', 'estro-login'), (bool) $options['generic_login_errors']);
+                ?>
+            </div>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function renderCustomCssSection(array $options): void
+    {
+        ?>
+        <section class="el-card">
+            <h2><?php esc_html_e('Custom CSS', 'estro-login'); ?></h2>
+            <div class="el-field">
+                <label class="screen-reader-text" for="el_custom_css"><?php esc_html_e('Custom CSS', 'estro-login'); ?></label>
+                <textarea
+                    id="el_custom_css"
+                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION); ?>[custom_css]"
+                    rows="4"
+                    class="el-code"
+                    placeholder=".estro-login #login form { ... }"
+                ><?php echo esc_textarea((string) $options['custom_css']); ?></textarea>
+            </div>
+        </section>
+        <?php
+    }
+
+    private function renderTransferSection(): void
+    {
+        ?>
+        <section
+            class="el-card"
+            data-transfer
+            data-version="<?php echo esc_attr(ESTRO_LOGIN_VERSION); ?>"
+            data-msg-exported="<?php esc_attr_e('Settings exported to JSON.', 'estro-login'); ?>"
+            data-msg-imported="<?php esc_attr_e('Settings loaded into preview. Click "Save changes" to apply.', 'estro-login'); ?>"
+            data-msg-invalid="<?php esc_attr_e('Invalid Estro Login JSON file.', 'estro-login'); ?>"
+        >
+            <h2><?php esc_html_e('Export & Import', 'estro-login'); ?></h2>
+            <p class="el-transfer-desc"><?php esc_html_e('Transfer layout, colors, text, toggles, and Custom CSS between sites. Logos and background images stay site-specific.', 'estro-login'); ?></p>
+            <div class="el-transfer-row">
+                <button type="button" class="el-btn-secondary" data-transfer-export>
+                    <?php esc_html_e('Export JSON', 'estro-login'); ?>
+                </button>
+                <button type="button" class="el-btn-secondary" data-transfer-import>
+                    <?php esc_html_e('Import JSON', 'estro-login'); ?>
+                </button>
+                <input type="file" accept="application/json,.json" data-transfer-file hidden>
+            </div>
+            <p class="el-transfer-status" data-transfer-status role="status" aria-live="polite" hidden></p>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed>  $options
+     * @param array<string, string> $layoutLabels
+     */
+    private function renderPreviewColumn(
+        array $options,
+        array $layoutLabels,
+        string $effectiveLogoUrl,
+        string $fallbackLogoUrl,
+        string $bgImageUrl,
+        string $siteName
+    ): void {
+        ?>
+        <aside class="el-preview-col">
+            <div class="el-preview-wrap">
+                <div class="el-preview-head">
+                    <div class="el-preview-head__meta">
+                        <strong><?php esc_html_e('Live preview', 'estro-login'); ?></strong>
+                        <span id="el_preview_layout_badge" class="el-preview-badge"><?php echo esc_html($layoutLabels[(string) $options['layout']] ?? (string) $options['layout']); ?></span>
+                    </div>
+
+                    <div class="el-preview-modes" role="group" aria-label="<?php esc_attr_e('Preview viewport', 'estro-login'); ?>">
+                        <button type="button" class="el-preview-mode" data-preview-mode="desktop" aria-pressed="true">
+                            <?php esc_html_e('Desktop', 'estro-login'); ?>
+                        </button>
+                        <button type="button" class="el-preview-mode" data-preview-mode="mobile" aria-pressed="false">
+                            <?php esc_html_e('Mobile', 'estro-login'); ?>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="el_preview_viewport" class="el-preview-viewport">
+                    <div
+                        id="estro-login-preview"
+                        class="el-preview el-preview--<?php echo esc_attr((string) $options['layout']); ?> <?php echo $bgImageUrl !== '' ? 'is-has-bg-image' : ''; ?>"
+                        data-fallback-logo="<?php echo esc_url($fallbackLogoUrl); ?>"
+                        data-layout-labels="<?php echo esc_attr((string) wp_json_encode($layoutLabels)); ?>"
+                        aria-hidden="true"
+                    >
+                        <div class="el-preview__aside"></div>
+                        <div class="el-preview__main">
+                            <div class="el-preview__stage">
+                                <div class="el-preview__logo <?php echo $effectiveLogoUrl === '' ? 'is-fallback' : ''; ?>">
+                                    <img <?php echo $effectiveLogoUrl !== '' ? 'src="' . esc_url($effectiveLogoUrl) . '"' : ''; ?> alt="">
+                                    <span class="el-preview__site-name"><?php echo esc_html($siteName); ?></span>
                                 </div>
+
+                                <p class="el-preview__welcome" <?php echo $options['welcome_text'] === '' ? 'hidden' : ''; ?>>
+                                    <?php echo esc_html((string) $options['welcome_text']); ?>
+                                </p>
+
+                                <div class="el-preview__card">
+                                    <div class="el-preview__field">
+                                        <span><?php esc_html_e('Username or Email Address', 'estro-login'); ?></span>
+                                        <div class="el-preview__input"></div>
+                                    </div>
+                                    <div class="el-preview__field">
+                                        <span><?php esc_html_e('Password', 'estro-login'); ?></span>
+                                        <div class="el-preview__input"></div>
+                                    </div>
+                                    <div class="el-preview__btn"><?php esc_html_e('Log In', 'estro-login'); ?></div>
+                                </div>
+
+                                <div class="el-preview__links">
+                                    <span><?php esc_html_e('Lost your password?', 'estro-login'); ?></span>
+                                    <span class="el-preview__back" <?php echo !empty($options['hide_back_to_blog']) ? 'hidden' : ''; ?>>
+                                        &larr; <?php echo esc_html($siteName); ?>
+                                    </span>
+                                </div>
+
+                                <p class="el-preview__footer" <?php echo $options['footer_text'] === '' ? 'hidden' : ''; ?>>
+                                    <?php echo esc_html((string) $options['footer_text']); ?>
+                                </p>
                             </div>
                         </div>
                     </div>
-                </aside>
+                </div>
+            </div>
+        </aside>
+        <?php
+    }
+
+    private function renderToggle(string $key, string $label, bool $checked): void
+    {
+        $name = ESTRO_LOGIN_OPTION . '[' . $key . ']';
+        ?>
+        <label class="el-switch">
+            <input type="hidden" name="<?php echo esc_attr($name); ?>" value="0">
+            <input
+                type="checkbox"
+                name="<?php echo esc_attr($name); ?>"
+                value="1"
+                <?php checked($checked); ?>
+            >
+            <span class="el-switch__track" aria-hidden="true"></span>
+            <span><?php echo esc_html($label); ?></span>
+        </label>
+        <?php
+    }
+
+    private function renderMediaField(
+        string $key,
+        string $pickerKey,
+        string $label,
+        int $mediaId,
+        string $mediaUrl,
+        string $modalTitle,
+        string $selectText,
+        string $removeAria,
+        string $description,
+        bool $isBg
+    ): void {
+        $previewClass = trim('el-media__preview ' . ($isBg ? 'el-media__preview--bg ' : '') . ($mediaUrl === '' ? 'is-empty' : ''));
+        ?>
+        <div class="el-field">
+            <span class="el-label"><?php echo esc_html($label); ?></span>
+            <div class="el-media" data-media-picker="<?php echo esc_attr($pickerKey); ?>" data-media-title="<?php echo esc_attr($modalTitle); ?>" data-media-button="<?php esc_attr_e('Use image', 'estro-login'); ?>">
+                <input
+                    type="hidden"
+                    id="el_<?php echo esc_attr($key); ?>"
+                    name="<?php echo esc_attr(ESTRO_LOGIN_OPTION . '[' . $key . ']'); ?>"
+                    value="<?php echo esc_attr((string) $mediaId); ?>"
+                >
+                <div class="<?php echo esc_attr($previewClass); ?>">
+                    <img <?php echo $mediaUrl !== '' ? 'src="' . esc_url($mediaUrl) . '"' : ''; ?> alt="">
+                </div>
+                <div class="el-media__actions">
+                    <div class="el-media__btn-row">
+                        <button type="button" class="el-btn-secondary" data-media-select<?php echo $isBg ? ' aria-label="' . esc_attr($modalTitle) . '"' : ''; ?>><?php echo esc_html($selectText); ?></button>
+                        <button type="button" class="el-btn-danger" data-media-remove aria-label="<?php echo esc_attr($removeAria); ?>" <?php echo $mediaUrl === '' ? 'hidden' : ''; ?>>
+                            <?php esc_html_e('Remove', 'estro-login'); ?>
+                        </button>
+                    </div>
+                    <p class="description"><?php echo esc_html($description); ?></p>
+                </div>
             </div>
         </div>
+        <?php
+    }
+
+    private function renderRangeField(
+        string $key,
+        string $badgeId,
+        string $label,
+        int $value,
+        int $min,
+        int $max,
+        int $step,
+        string $unit,
+        string $extraClass = '',
+        string $wrapperAttr = ''
+    ): void {
+        $id = 'el_' . $key;
+        $classes = trim('el-field ' . $extraClass);
+        ?>
+        <div class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . $wrapperAttr : ''; ?>>
+            <label class="el-label" for="<?php echo esc_attr($id); ?>">
+                <span><?php echo esc_html($label); ?></span>
+                <strong id="<?php echo esc_attr($badgeId); ?>" class="el-range-badge"><?php echo esc_html($value . $unit); ?></strong>
+            </label>
+            <input
+                type="range"
+                id="<?php echo esc_attr($id); ?>"
+                name="<?php echo esc_attr(ESTRO_LOGIN_OPTION . '[' . $key . ']'); ?>"
+                min="<?php echo esc_attr((string) $min); ?>"
+                max="<?php echo esc_attr((string) $max); ?>"
+                step="<?php echo esc_attr((string) $step); ?>"
+                value="<?php echo esc_attr((string) $value); ?>"
+            >
+        </div>
+        <?php
+    }
+
+    /**
+     * @param array<string, string> $choices
+     */
+    private function renderRadioPills(string $key, string $legend, array $choices, string $current): void
+    {
+        ?>
+        <fieldset class="el-field el-fieldset">
+            <legend class="el-label"><?php echo esc_html($legend); ?></legend>
+            <div class="el-pills">
+                <?php foreach ($choices as $value => $label) : ?>
+                    <label class="el-pill">
+                        <input
+                            type="radio"
+                            name="<?php echo esc_attr(ESTRO_LOGIN_OPTION . '[' . $key . ']'); ?>"
+                            value="<?php echo esc_attr((string) $value); ?>"
+                            <?php checked($current, (string) $value); ?>
+                        >
+                        <span><?php echo esc_html($label); ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
         <?php
     }
 

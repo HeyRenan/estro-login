@@ -162,12 +162,12 @@ final class LoginRenderer
             : $bgColor;
 
         $cardBg = (string) $options['card_bg_color'];
-        $cardText = Options::contrastColor($cardBg, '#f8fafc', '#0f172a');
+        $cardText = Styles::contrastColor($cardBg, '#f8fafc', '#0f172a');
         $cardMuted = $cardText === '#f8fafc' ? '#cbd5e1' : '#475569';
         $cardBorder = $cardText === '#f8fafc' ? 'rgb(255 255 255 / 0.14)' : 'rgb(15 23 42 / 0.08)';
 
         $primary = (string) $options['primary_color'];
-        $primaryText = Options::contrastColor($primary);
+        $primaryText = Styles::contrastColor($primary);
 
         $bgImageUrl = $this->isInterimLogin() ? '' : $this->resolveBgImageUrl($options);
         $formattedBgImage = $this->formatCssUrl($bgImageUrl);
@@ -176,7 +176,7 @@ final class LoginRenderer
         $outerContrastSource = ($hasBodyBgImage && (int) $options['bg_overlay'] >= 35) ? '#0f172a' : $bgContrastSample;
         $outerText = $this->isInterimLogin()
             ? $cardText
-            : Options::contrastColor($outerContrastSource, '#ffffff', '#0f172a');
+            : Styles::contrastColor($outerContrastSource, '#ffffff', '#0f172a');
 
         $logoUrl = $this->resolveLogoUrl($options);
         $overlayAlpha = number_format(((int) $options['bg_overlay']) / 100, 2, '.', '');
@@ -203,22 +203,7 @@ final class LoginRenderer
             $vars = $filteredVars;
         }
 
-        $declarations = '';
-        foreach ($vars as $prop => $val) {
-            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop) || !is_scalar($val)) {
-                continue;
-            }
-            $safeVal = str_replace(['<', '>', '{', '}', ';'], '', Options::sanitizeCss((string) $val));
-            if ($safeVal !== '') {
-                $declarations .= $prop . ': ' . $safeVal . ';';
-            }
-        }
-
-        $inlineCss = ':root{' . $declarations . '}';
-
-        if (!empty($options['custom_css'])) {
-            $inlineCss .= "\n" . Options::sanitizeCss((string) $options['custom_css']);
-        }
+        $inlineCss = Styles::buildInlineVars(':root', $vars, (string) ($options['custom_css'] ?? ''));
 
         wp_add_inline_style('estro-login-styles', $inlineCss);
     }

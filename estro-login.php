@@ -26,6 +26,7 @@ define('ESTRO_LOGIN_DIR', plugin_dir_path(__FILE__));
 define('ESTRO_LOGIN_URL', plugin_dir_url(__FILE__));
 define('ESTRO_LOGIN_OPTION', 'estro_login_settings');
 
+require_once ESTRO_LOGIN_DIR . 'includes/Styles.php';
 require_once ESTRO_LOGIN_DIR . 'includes/Options.php';
 require_once ESTRO_LOGIN_DIR . 'includes/AdminPage.php';
 require_once ESTRO_LOGIN_DIR . 'includes/LoginRenderer.php';

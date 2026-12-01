@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use EstroLogin\AdminPage;
 use EstroLogin\LoginRenderer;
 use EstroLogin\Options;
+use EstroLogin\Styles;
 
 $assertions = 0;
 
@@ -242,7 +243,15 @@ foreach ($presets as $slug => $preset) {
     el_assert(sanitize_hex_color($preset['primary_color']) !== null, "preset {$slug} valid primary_color");
 }
 
-// 9. Translation parity: every string in AdminPage & LoginRenderer exists in top-level pt_BR messages and POT
+// 9. Translation parity & Styles helper
+$builtCss = Styles::buildInlineVars(':root', ['--el-bg' => '#0f172a', 'evil-key' => '1'], '/* c */ body > #login { color: #000; }');
+el_assert(
+    str_starts_with($builtCss, ':root{--el-bg: #0f172a;}')
+    && !str_contains($builtCss, 'evil-key')
+    && str_contains($builtCss, 'body > #login { color: #000; }'),
+    'Styles::buildInlineVars scopes valid vars and appends sanitized custom CSS'
+);
+
 $l10n = require dirname(__DIR__) . '/languages/estro-login-pt_BR.l10n.php';
 $messages = $l10n['messages'] ?? [];
 $potContent = (string) file_get_contents(dirname(__DIR__) . '/languages/estro-login.pot');
