@@ -1,5 +1,5 @@
 (() => {
-  function initEstroLoginAdmin() {
+  function initSutilLoginAdmin() {
   function contrastColor(hex, light = '#ffffff', dark = '#0f172a') {
     const clean = (hex || '').replace('#', '').trim();
     const full = clean.length === 3
@@ -37,9 +37,9 @@
     return expandHex(value) !== '';
   }
 
-  const form = document.getElementById('estro-login-form');
-  const preview = document.getElementById('estro-login-preview');
-  const viewport = document.getElementById('el_preview_viewport');
+  const form = document.getElementById('sutil-login-form');
+  const preview = document.getElementById('sutil-login-preview');
+  const viewport = document.getElementById('sl_preview_viewport');
 
   if (!form || !preview) {
     return;
@@ -54,20 +54,20 @@
     // Keep fallback labels if attribute JSON is malformed.
   }
 
-  const layoutBadge = document.getElementById('el_preview_layout_badge');
-  const logoHeightInput = document.getElementById('el_logo_height');
-  const logoHeightVal = document.getElementById('el_logo_height_val');
-  const bgOverlayInput = document.getElementById('el_bg_overlay');
-  const bgOverlayVal = document.getElementById('el_bg_overlay_val');
+  const layoutBadge = document.getElementById('sl_preview_layout_badge');
+  const logoHeightInput = document.getElementById('sl_logo_height');
+  const logoHeightVal = document.getElementById('sl_logo_height_val');
+  const bgOverlayInput = document.getElementById('sl_bg_overlay');
+  const bgOverlayVal = document.getElementById('sl_bg_overlay_val');
   const overlayField = document.querySelector('[data-overlay-field]');
-  const welcomeInput = document.getElementById('el_welcome_text');
-  const footerInput = document.getElementById('el_footer_text');
+  const welcomeInput = document.getElementById('sl_welcome_text');
+  const footerInput = document.getElementById('sl_footer_text');
 
-  const previewLogoWrap = preview.querySelector('.el-preview__logo');
+  const previewLogoWrap = preview.querySelector('.sl-preview__logo');
   const previewLogoImg = previewLogoWrap?.querySelector('img');
-  const previewWelcome = preview.querySelector('.el-preview__welcome');
-  const previewFooter = preview.querySelector('.el-preview__footer');
-  const previewBack = preview.querySelector('.el-preview__back');
+  const previewWelcome = preview.querySelector('.sl-preview__welcome');
+  const previewFooter = preview.querySelector('.sl-preview__footer');
+  const previewBack = preview.querySelector('.sl-preview__back');
 
   const presetsWrap = form.querySelector('[data-presets]');
   let presets = {};
@@ -117,21 +117,21 @@
 
   function updatePreview() {
     const layout = form.querySelector('input[name$="[layout]"]:checked')?.value || 'centered';
-    preview.classList.remove('el-preview--centered', 'el-preview--split', 'el-preview--minimal');
-    preview.classList.add(`el-preview--${layout}`);
+    preview.classList.remove('sl-preview--centered', 'sl-preview--split', 'sl-preview--minimal');
+    preview.classList.add(`sl-preview--${layout}`);
 
     if (layoutBadge) {
       layoutBadge.textContent = layoutLabels[layout] || layout;
     }
 
-    const bgColor = expandHex(document.getElementById('el_bg_color')?.value || '') || '#f1f5f9';
-    const bgEnd = expandHex(document.getElementById('el_bg_color_end')?.value || '');
-    const cardBg = expandHex(document.getElementById('el_card_bg_color')?.value || '') || '#ffffff';
-    const primary = expandHex(document.getElementById('el_primary_color')?.value || '') || '#0f172a';
+    const bgColor = expandHex(document.getElementById('sl_bg_color')?.value || '') || '#f1f5f9';
+    const bgEnd = expandHex(document.getElementById('sl_bg_color_end')?.value || '');
+    const cardBg = expandHex(document.getElementById('sl_card_bg_color')?.value || '') || '#ffffff';
+    const primary = expandHex(document.getElementById('sl_primary_color')?.value || '') || '#0f172a';
     const radius = form.querySelector('input[name$="[card_radius]"]:checked')?.value || '8';
     const logoHeight = logoHeightInput?.value || '64';
     const overlay = Number(bgOverlayInput?.value || '45');
-    const isMobilePreview = viewport?.classList.contains('el-preview-viewport--mobile') || false;
+    const isMobilePreview = viewport?.classList.contains('sl-preview-viewport--mobile') || false;
 
     if (logoHeightVal) {
       logoHeightVal.textContent = `${logoHeight}px`;
@@ -173,19 +173,19 @@
       ? cardText
       : contrastColor(outerSource, '#ffffff', '#0f172a');
 
-    preview.style.setProperty('--el-bg', bgColor);
-    preview.style.setProperty('--el-bg-surface', bgSurface);
-    preview.style.setProperty('--el-card-bg', cardBg);
-    preview.style.setProperty('--el-card-text', cardText);
-    preview.style.setProperty('--el-card-border', cardBorder);
-    preview.style.setProperty('--el-primary', primary);
-    preview.style.setProperty('--el-primary-text', primaryText);
-    preview.style.setProperty('--el-outer-text', outerText);
-    preview.style.setProperty('--el-radius', `${radius}px`);
-    preview.style.setProperty('--el-logo-height', `${logoHeight}px`);
+    preview.style.setProperty('--sl-bg', bgColor);
+    preview.style.setProperty('--sl-bg-surface', bgSurface);
+    preview.style.setProperty('--sl-card-bg', cardBg);
+    preview.style.setProperty('--sl-card-text', cardText);
+    preview.style.setProperty('--sl-card-border', cardBorder);
+    preview.style.setProperty('--sl-primary', primary);
+    preview.style.setProperty('--sl-primary-text', primaryText);
+    preview.style.setProperty('--sl-outer-text', outerText);
+    preview.style.setProperty('--sl-radius', `${radius}px`);
+    preview.style.setProperty('--sl-logo-height', `${logoHeight}px`);
     const safeBgImgUrl = bgImgUrl.replace(/["\\]/g, '');
-    preview.style.setProperty('--el-bg-image', safeBgImgUrl ? `url("${safeBgImgUrl}")` : 'none');
-    preview.style.setProperty('--el-overlay-alpha', safeBgImgUrl ? (overlay / 100).toFixed(2) : '0');
+    preview.style.setProperty('--sl-bg-image', safeBgImgUrl ? `url("${safeBgImgUrl}")` : 'none');
+    preview.style.setProperty('--sl-overlay-alpha', safeBgImgUrl ? (overlay / 100).toFixed(2) : '0');
 
     if (previewWelcome && welcomeInput) {
       const text = welcomeInput.value.trim();
@@ -220,14 +220,14 @@
         layoutRadio.checked = true;
       }
 
-      setColorField('el_bg_color', preset.bg_color || '#f1f5f9');
-      setColorField('el_bg_color_end', preset.bg_color_end || '');
-      const bgEndSwatch = document.getElementById('el_bg_color_end')?.closest('[data-color-control]')?.querySelector('[data-color-swatch]');
+      setColorField('sl_bg_color', preset.bg_color || '#f1f5f9');
+      setColorField('sl_bg_color_end', preset.bg_color_end || '');
+      const bgEndSwatch = document.getElementById('sl_bg_color_end')?.closest('[data-color-control]')?.querySelector('[data-color-swatch]');
       if (!preset.bg_color_end && bgEndSwatch) {
         bgEndSwatch.value = expandHex(preset.bg_color || '') || '#f1f5f9';
       }
-      setColorField('el_card_bg_color', preset.card_bg_color || '#ffffff');
-      setColorField('el_primary_color', preset.primary_color || '#0f172a');
+      setColorField('sl_card_bg_color', preset.card_bg_color || '#ffffff');
+      setColorField('sl_primary_color', preset.primary_color || '#0f172a');
 
       const radiusRadio = form.querySelector(`input[name$="[card_radius]"][value="${preset.card_radius}"]`);
       if (radiusRadio) {
@@ -244,7 +244,7 @@
       document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn === modeBtn ? 'true' : 'false');
       });
-      viewport?.classList.toggle('el-preview-viewport--mobile', mode === 'mobile');
+      viewport?.classList.toggle('sl-preview-viewport--mobile', mode === 'mobile');
       updatePreview();
     });
   });
@@ -276,7 +276,7 @@
         hexInput.setAttribute('aria-invalid', 'false');
       }
       if (swatch) {
-        swatch.value = expandHex(document.getElementById('el_bg_color')?.value || '') || '#f1f5f9';
+        swatch.value = expandHex(document.getElementById('sl_bg_color')?.value || '') || '#f1f5f9';
       }
       updatePreview();
     });
@@ -284,7 +284,7 @@
 
   form.querySelectorAll('[data-media-picker]').forEach((picker) => {
     const input = picker.querySelector('input[type="hidden"]');
-    const previewBox = picker.querySelector('.el-media__preview');
+    const previewBox = picker.querySelector('.sl-media__preview');
     const previewImg = previewBox?.querySelector('img');
     const selectBtn = picker.querySelector('[data-media-select]');
     const removeBtn = picker.querySelector('[data-media-remove]');
@@ -369,7 +369,6 @@
       'hide_language_switcher',
       'hide_back_to_blog',
       'generic_login_errors',
-      'custom_css',
     ];
     const exportBtn = transferWrap.querySelector('[data-transfer-export]');
     const importBtn = transferWrap.querySelector('[data-transfer-import]');
@@ -390,18 +389,17 @@
       return {
         layout: form.querySelector('input[name$="[layout]"]:checked')?.value || 'centered',
         logo_height: Number(logoHeightInput?.value || 64),
-        bg_color: document.getElementById('el_bg_color')?.value.trim() || '#f1f5f9',
-        bg_color_end: document.getElementById('el_bg_color_end')?.value.trim() || '',
+        bg_color: document.getElementById('sl_bg_color')?.value.trim() || '#f1f5f9',
+        bg_color_end: document.getElementById('sl_bg_color_end')?.value.trim() || '',
         bg_overlay: Number(bgOverlayInput?.value || 45),
-        card_bg_color: document.getElementById('el_card_bg_color')?.value.trim() || '#ffffff',
-        primary_color: document.getElementById('el_primary_color')?.value.trim() || '#0f172a',
+        card_bg_color: document.getElementById('sl_card_bg_color')?.value.trim() || '#ffffff',
+        primary_color: document.getElementById('sl_primary_color')?.value.trim() || '#0f172a',
         card_radius: Number(form.querySelector('input[name$="[card_radius]"]:checked')?.value || 8),
         welcome_text: welcomeInput?.value || '',
         footer_text: footerInput?.value || '',
         hide_language_switcher: toggle('hide_language_switcher'),
         hide_back_to_blog: toggle('hide_back_to_blog'),
         generic_login_errors: toggle('generic_login_errors'),
-        custom_css: document.getElementById('el_custom_css')?.value || '',
       };
     }
 
@@ -426,16 +424,16 @@
 
       ['bg_color', 'card_bg_color', 'primary_color'].forEach((key) => {
         if (typeof data[key] === 'string' && expandHex(data[key])) {
-          setColorField(`el_${key}`, expandHex(data[key]));
+          setColorField(`sl_${key}`, expandHex(data[key]));
         }
       });
 
       if (typeof data.bg_color_end === 'string') {
         const trimmed = data.bg_color_end.trim();
         if (trimmed === '') {
-          setColorField('el_bg_color_end', '');
+          setColorField('sl_bg_color_end', '');
         } else if (expandHex(trimmed)) {
-          setColorField('el_bg_color_end', expandHex(trimmed));
+          setColorField('sl_bg_color_end', expandHex(trimmed));
         }
       }
 
@@ -463,25 +461,20 @@
         }
       });
 
-      const customCssInput = document.getElementById('el_custom_css');
-      if (typeof data.custom_css === 'string' && customCssInput) {
-        customCssInput.value = data.custom_css;
-      }
-
       updatePreview();
     }
 
     exportBtn?.addEventListener('click', () => {
       const payload = {
-        plugin: 'estro-login',
-        version: transferWrap.getAttribute('data-version') || '1.2.0',
+        plugin: 'sutil-login',
+        version: transferWrap.getAttribute('data-version') || '1.3.0',
         settings: collectPortableSettings(),
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'estro-login-settings.json';
+      link.download = 'sutil-login-settings.json';
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -499,10 +492,10 @@
         return;
       }
 
-      const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Estro Login JSON file.';
+      const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Sutil Login JSON file.';
       try {
         const parsed = JSON.parse(await file.text());
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'estro-login') {
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'sutil-login') {
           showTransferStatus(invalidMsg, true);
           return;
         }
@@ -546,8 +539,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initEstroLoginAdmin, { once: true });
+    document.addEventListener('DOMContentLoaded', initSutilLoginAdmin, { once: true });
   } else {
-    initEstroLoginAdmin();
+    initSutilLoginAdmin();
   }
 })();

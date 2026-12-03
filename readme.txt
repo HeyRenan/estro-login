@@ -1,10 +1,10 @@
-=== Estro Login ===
+=== Sutil Login ===
 Contributors: heyrenan
 Tags: login, custom login, login page, white label, security
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,43 +12,48 @@ Lightweight, zero-dependency WordPress login customizer with live preview, 3 lay
 
 == Description ==
 
-Estro Login lets you brand `wp-login.php` cleanly without heavy builders, upsells, or frontend overhead.
+Sutil Login lets you brand `wp-login.php` cleanly without heavy builders, upsells, or frontend overhead.
 
 = Features =
 
 * 3 responsive layouts: Centered, Split, and Minimal
 * 4 one-click starter presets (Slate Light, Midnight Dark, Split Studio, Warm Minimal)
-* Real-time Vanilla JS preview in **Settings -> Estro Login**
+* Real-time Vanilla JS preview in **Settings -> Sutil Login**
 * Custom logo (falls back to Site Custom Logo) with adjustable height
 * Solid color, optional gradient, and background image with overlay opacity control
 * Automatic WCAG relative-luminance contrast for buttons, dark cards, and links
 * Welcome message and footer note support
 * Optional UX & security toggles: hide language switcher, hide Back to Site link, generic login error message
-* Sanitized Custom CSS field, JSON settings Export/Import, and nonce-protected Reset to Defaults
+* JSON settings Export/Import and nonce-protected Reset to Defaults
 * Clean footprint: `autoload = false` option and complete removal on uninstall
 
 == Installation ==
 
-1. Upload the `estro-login` folder to `/wp-content/plugins/` or install via the plugin ZIP.
+1. Upload the `sutil-login` folder to `/wp-content/plugins/` or install via the plugin ZIP.
 2. Activate the plugin through the **Plugins** menu in WordPress.
-3. Open **Settings -> Estro Login** to customize your login screen.
+3. Open **Settings -> Sutil Login** to customize your login screen.
 
 == Frequently Asked Questions ==
 
-= Does Estro Login add any database queries or assets to the site frontend? =
-No. Options are stored with `autoload = false`, admin assets load only on the Estro Login settings screen, and login styles load only on `wp-login.php`.
+= Does Sutil Login add any database queries or assets to the site frontend? =
+No. Options are stored with `autoload = false`, admin assets load only on the Sutil Login settings screen, and login styles load only on `wp-login.php`.
 
 = Does it work with WordPress session-expired modal (`interim-login`)? =
-Yes. When `interim-login` is active, Estro Login automatically keeps the layout compact so the modal stays usable.
+Yes. When `interim-login` is active, Sutil Login automatically keeps the layout compact so the modal stays usable.
 
 == Screenshots ==
 
-1. Estro Login settings page with starter presets and real-time Split Studio live preview.
+1. Sutil Login settings page with starter presets and real-time Split Studio live preview.
 2. Responsive Split Studio login layout on `wp-login.php`.
 3. Midnight Dark login preset with automatic WCAG dark-card contrast.
 4. Warm Minimal login preset on `wp-login.php`.
 
 == Changelog ==
+
+= 1.3.0 =
+* Rebranded from Estro Login to **Sutil Login** (`sutil-login`) to avoid trademark conflicts.
+* Removed the Custom CSS field to comply with WordPress.org arbitrary code guidelines.
+* Removed bundled translation files so translations are managed via translate.wordpress.org.
 
 = 1.2.0 =
 * Rebranded from LoginCraft to **Estro Login** (`estro-login`) as part of the Estro plugin suite.

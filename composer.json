@@ -1,11 +1,11 @@
 {
-  "name": "heyrenan/estro-login",
+  "name": "heyrenan/sutil-login",
   "description": "Lightweight, zero-dependency WordPress login customizer with live preview, 3 layouts, WCAG auto-contrast, and security hygiene.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/HeyRenan/estro-login",
+  "homepage": "https://github.com/HeyRenan/sutil-login",
   "keywords": [
-    "estro",
+    "sutil",
     "wordpress",
     "wordpress-plugin",
     "login",
@@ -19,8 +19,8 @@
     }
   ],
   "support": {
-    "issues": "https://github.com/HeyRenan/estro-login/issues",
-    "source": "https://github.com/HeyRenan/estro-login"
+    "issues": "https://github.com/HeyRenan/sutil-login/issues",
+    "source": "https://github.com/HeyRenan/sutil-login"
   },
   "require": {
     "php": ">=8.1"

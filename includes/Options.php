@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroLogin;
+namespace SutilLogin;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -36,10 +36,9 @@ final class Options
             'hide_language_switcher' => true,
             'hide_back_to_blog'      => false,
             'generic_login_errors'   => true,
-            'custom_css'             => '',
         ];
 
-        $filtered = apply_filters('estro_login_defaults', $base);
+        $filtered = apply_filters('sutil_login_defaults', $base);
 
         return is_array($filtered) ? array_merge($base, $filtered) : $base;
     }
@@ -51,9 +50,9 @@ final class Options
      */
     public static function get(): array
     {
-        $saved = get_option(ESTRO_LOGIN_OPTION, null);
+        $saved = get_option(SUTIL_LOGIN_OPTION, null);
         $options = (is_array($saved) && $saved !== []) ? self::sanitize($saved) : self::defaults();
-        $filtered = apply_filters('estro_login_options', $options);
+        $filtered = apply_filters('sutil_login_options', $options);
 
         if (is_array($filtered) && $filtered !== $options) {
             return self::sanitize($filtered);
@@ -103,13 +102,7 @@ final class Options
             'hide_language_switcher' => self::sanitizeBool($input, 'hide_language_switcher', (bool) $defaults['hide_language_switcher']),
             'hide_back_to_blog'      => self::sanitizeBool($input, 'hide_back_to_blog', (bool) $defaults['hide_back_to_blog']),
             'generic_login_errors'   => self::sanitizeBool($input, 'generic_login_errors', (bool) $defaults['generic_login_errors']),
-            'custom_css'             => Styles::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
-    }
-
-    public static function sanitizeCss(string $css): string
-    {
-        return Styles::sanitizeCss($css);
     }
 
     public static function contrastColor(string $hexColor, string $light = '#ffffff', string $dark = '#0f172a'): string

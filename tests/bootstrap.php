@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 define('ABSPATH', __DIR__ . '/../');
-define('ESTRO_LOGIN_VERSION', '1.2.0');
-define('ESTRO_LOGIN_FILE', dirname(__DIR__) . '/estro-login.php');
-define('ESTRO_LOGIN_DIR', dirname(__DIR__) . '/');
-define('ESTRO_LOGIN_URL', 'https://example.test/wp-content/plugins/estro-login/');
-define('ESTRO_LOGIN_OPTION', 'estro_login_settings');
+define('SUTIL_LOGIN_VERSION', '1.3.0');
+define('SUTIL_LOGIN_FILE', dirname(__DIR__) . '/sutil-login.php');
+define('SUTIL_LOGIN_DIR', dirname(__DIR__) . '/');
+define('SUTIL_LOGIN_URL', 'https://example.test/wp-content/plugins/sutil-login/');
+define('SUTIL_LOGIN_OPTION', 'sutil_login_settings');
 
 $GLOBALS['el_test_options'] = [];
 $GLOBALS['el_test_theme_mods'] = [];
@@ -64,7 +64,7 @@ function add_filter(string $hook, callable|array $callback, int $priority = 10, 
 
 function plugin_basename(string $file): string
 {
-    return 'estro-login/estro-login.php';
+    return 'sutil-login/sutil-login.php';
 }
 
 function get_option(string $name, mixed $default = false): mixed

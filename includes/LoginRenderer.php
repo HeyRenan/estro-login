@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroLogin;
+namespace SutilLogin;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -33,15 +33,15 @@ final class LoginRenderer
         $options = Options::get();
         $layout = $this->isInterimLogin() ? 'centered' : (string) $options['layout'];
 
-        $classes[] = 'estro-login';
-        $classes[] = 'estro-login--' . $layout;
+        $classes[] = 'sutil-login';
+        $classes[] = 'sutil-login--' . $layout;
 
         if ($this->formatCssUrl($this->resolveLogoUrl($options)) !== 'none') {
-            $classes[] = 'estro-login--has-logo';
+            $classes[] = 'sutil-login--has-logo';
         }
 
         if (!$this->isInterimLogin() && $this->formatCssUrl($this->resolveBgImageUrl($options)) !== 'none') {
-            $classes[] = 'estro-login--has-bg-image';
+            $classes[] = 'sutil-login--has-bg-image';
         }
 
         return $classes;
@@ -56,7 +56,7 @@ final class LoginRenderer
         $options = Options::get();
 
         if ($options['layout'] === 'split') {
-            echo '<div class="estro-login-aside" aria-hidden="true"></div>';
+            echo '<div class="sutil-login-aside" aria-hidden="true"></div>';
         }
     }
 
@@ -69,7 +69,7 @@ final class LoginRenderer
             return $message;
         }
 
-        return '<p class="estro-login-welcome">' . esc_html((string) $options['welcome_text']) . '</p>' . $message;
+        return '<p class="sutil-login-welcome">' . esc_html((string) $options['welcome_text']) . '</p>' . $message;
     }
 
     public function renderFooterText(): void
@@ -84,7 +84,7 @@ final class LoginRenderer
             return;
         }
 
-        echo '<p class="estro-login-footer">' . esc_html((string) $options['footer_text']) . '</p>';
+        echo '<p class="sutil-login-footer">' . esc_html((string) $options['footer_text']) . '</p>';
     }
 
     public function filterLanguageDropdown(mixed $display): bool
@@ -138,21 +138,21 @@ final class LoginRenderer
 
         $message = sprintf(
             '<strong>%s</strong> %s',
-            esc_html__('Error:', 'estro-login'),
-            esc_html__('Invalid credentials. Please check your details and try again.', 'estro-login')
+            esc_html__('Error:', 'sutil-login'),
+            esc_html__('Invalid credentials. Please check your details and try again.', 'sutil-login')
         );
 
-        return (string) apply_filters('estro_login_error_message', $message);
+        return (string) apply_filters('sutil_login_error_message', $message);
     }
 
     public function enqueueStyles(): void
     {
         $options = Options::get();
         wp_enqueue_style(
-            'estro-login-styles',
-            ESTRO_LOGIN_URL . 'assets/login.css',
+            'sutil-login-styles',
+            SUTIL_LOGIN_URL . 'assets/login.css',
             ['login'],
-            ESTRO_LOGIN_VERSION
+            SUTIL_LOGIN_VERSION
         );
 
         $bgColor = (string) $options['bg_color'];
@@ -182,30 +182,30 @@ final class LoginRenderer
         $overlayAlpha = number_format(((int) $options['bg_overlay']) / 100, 2, '.', '');
 
         $vars = [
-            '--el-bg'            => $bgColor,
-            '--el-bg-surface'    => $bgSurface,
-            '--el-card-bg'       => $cardBg,
-            '--el-card-text'     => $cardText,
-            '--el-card-muted'    => $cardMuted,
-            '--el-card-border'   => $cardBorder,
-            '--el-primary'       => $primary,
-            '--el-primary-text'  => $primaryText,
-            '--el-outer-text'    => $outerText,
-            '--el-radius'        => ((int) $options['card_radius']) . 'px',
-            '--el-logo-url'      => $this->formatCssUrl($logoUrl),
-            '--el-logo-height'   => ((int) $options['logo_height']) . 'px',
-            '--el-bg-image'      => $formattedBgImage,
-            '--el-overlay-alpha' => $formattedBgImage !== 'none' ? $overlayAlpha : '0',
+            '--sl-bg'            => $bgColor,
+            '--sl-bg-surface'    => $bgSurface,
+            '--sl-card-bg'       => $cardBg,
+            '--sl-card-text'     => $cardText,
+            '--sl-card-muted'    => $cardMuted,
+            '--sl-card-border'   => $cardBorder,
+            '--sl-primary'       => $primary,
+            '--sl-primary-text'  => $primaryText,
+            '--sl-outer-text'    => $outerText,
+            '--sl-radius'        => ((int) $options['card_radius']) . 'px',
+            '--sl-logo-url'      => $this->formatCssUrl($logoUrl),
+            '--sl-logo-height'   => ((int) $options['logo_height']) . 'px',
+            '--sl-bg-image'      => $formattedBgImage,
+            '--sl-overlay-alpha' => $formattedBgImage !== 'none' ? $overlayAlpha : '0',
         ];
 
-        $filteredVars = apply_filters('estro_login_css_vars', $vars, $options);
+        $filteredVars = apply_filters('sutil_login_css_vars', $vars, $options);
         if (is_array($filteredVars)) {
             $vars = $filteredVars;
         }
 
-        $inlineCss = Styles::buildInlineVars(':root', $vars, (string) ($options['custom_css'] ?? ''));
+        $inlineCss = Styles::buildInlineVars(':root', $vars);
 
-        wp_add_inline_style('estro-login-styles', $inlineCss);
+        wp_add_inline_style('sutil-login-styles', $inlineCss);
     }
 
     private function isInterimLogin(): bool
