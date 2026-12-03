@@ -1,6 +1,6 @@
-# Contributing to Estro Login
+# Contributing to Sutil Login
 
-Thanks for helping improve Estro Login!
+Thanks for helping improve Sutil Login!
 
 ## Principles
 
